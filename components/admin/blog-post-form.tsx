@@ -380,15 +380,23 @@ export default function BlogPostForm({ initialData }: BlogPostFormProps) {
         body: JSON.stringify(payload),
       })
 
+      const responseText = await response.text()
+      let responseData: { error?: string } | null = null
+      try {
+        responseData = responseText ? JSON.parse(responseText) : null
+      } catch {
+        responseData = null
+      }
+
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
         if (response.status === 413) {
           throw new Error("This blog post is too large to submit. Use the editor image button to upload images separately, then try again.")
         }
-        throw new Error(data.error || `Failed to ${isEditing ? "update" : "create"} blog post`)
+        throw new Error(responseData?.error || `Failed to ${isEditing ? "update" : "create"} blog post${responseText ? ` (HTTP ${response.status})` : ""}`)
       }
-      
-      await response.json()
+      if (!responseData) {
+        throw new Error("The server returned an invalid response while saving this post. Please try again, and contact support if the issue continues.")
+      }
 
       setSuccess(true)
       setFormData((prev) => ({ ...prev, is_published: publishStatus }))
