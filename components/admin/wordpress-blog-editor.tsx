@@ -1219,10 +1219,36 @@ export default function WordPressBlogEditor({ initialData }: WordPressBlogEditor
       const url = isEditing ? `/api/admin/blog/posts/${initialData?._id}` : "/api/admin/blog/posts"
       const method = isEditing ? "PUT" : "POST"
 
-      // Generate schema markup for the blog post
+      let content = formData.content
+      if (content.includes("data:image/")) {
+        const parsedContent = new DOMParser().parseFromString(content, "text/html")
+        const embeddedImages = Array.from(parsedContent.querySelectorAll("img[src^='data:image/']"))
+
+        for (const image of embeddedImages) {
+          const source = image.getAttribute("src") || ""
+          const imageBlob = await fetch(source).then((result) => result.blob())
+          if (imageBlob.size > 4 * 1024 * 1024) {
+            throw new Error("An embedded image is too large to upload. Please resize it and insert it again using the editor image button.")
+          }
+
+          const uploadFormData = new FormData()
+          uploadFormData.append("file", imageBlob, "blog-image")
+          uploadFormData.append("folder", "blog")
+          const uploadResponse = await fetch("/api/upload", { method: "POST", body: uploadFormData })
+          const uploadData = await uploadResponse.json().catch(() => ({}))
+          if (!uploadResponse.ok || !uploadData.url) {
+            throw new Error(uploadData.error || "Could not upload an embedded image. Please use the editor image button and try again.")
+          }
+          image.setAttribute("src", uploadData.url)
+        }
+
+        content = parsedContent.body.innerHTML
+      }
+
+      // Generate schema markup for the blog post using the final, image-optimized content.
       const schemaMarkup = generateBlogSchema({
         title: formData.title,
-        content: formData.content,
+        content,
         author: formData.author,
         slug: formData.slug || generateSlug(formData.title),
         cover_image: formData.cover_image,
@@ -1233,7 +1259,9 @@ export default function WordPressBlogEditor({ initialData }: WordPressBlogEditor
 
       const payload = {
         ...formData,
+        content,
         slug: formData.slug || "", // Explicitly include slug (empty string means auto-generate)
+
         category: formData.categories,
         tags: formData.tags as string[],
         meta_keywords: (formData.keywords as string[]).join(", "),
@@ -1243,19 +1271,36 @@ export default function WordPressBlogEditor({ initialData }: WordPressBlogEditor
         schema_markup: schemaMarkup,
       }
 
+      const serializedPayload = JSON.stringify(payload)
+      if (new Blob([serializedPayload]).size > 4 * 1024 * 1024) {
+        throw new Error("This blog post is too large to submit. Use the editor image button to upload images separately, then try again.")
+      }
+
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: serializedPayload,
       })
-
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || `Failed to ${isEditing ? "update" : "create"} blog post`)
+      const responseText = await response.text()
+      let responseData: { error?: string; linkedCount?: number } | null = null
+      try {
+        responseData = responseText ? JSON.parse(responseText) : null
+      } catch {
+        responseData = null
       }
 
-      const data = await response.json()
-      setLinkedCount(data.linkedCount ?? 0)
+      if (!response.ok) {
+        if (response.status === 413) {
+          throw new Error("This blog post is too large to submit. Use the editor image button to upload images separately, then try again.")
+        }
+        throw new Error(responseData?.error || `Failed to ${isEditing ? "update" : "create"} blog post${responseText ? ` (HTTP ${response.status})` : ""}`)
+      }
+      if (!responseData) {
+        throw new Error("The server returned an invalid response while saving this post. Please try again, and contact support if the issue continues.")
+      }
+
+      setLinkedCount(responseData.linkedCount ?? 0)
+
       setSuccess(true)
       setFormData((prev) => ({ ...prev, is_published: publishStatus }))
 
