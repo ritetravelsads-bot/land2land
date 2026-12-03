@@ -1,0 +1,31 @@
+import type { Metadata } from "next"
+import { BookOpenCheck } from "lucide-react"
+import { GuideHero, StateCard } from "@/components/guides/guide-ui"
+import { INDIAN_STATES, LAND_POLICY_GUIDES } from "@/lib/land-guides"
+
+export const metadata: Metadata = {
+  title: "State-wise Land Guides | Land2Land",
+  description: "Browse land ownership, records, conversion, registration, and due-diligence guides for every Indian state.",
+  alternates: { canonical: "https://land2land.com/guides" },
+}
+
+export default function LandGuidesPage() {
+  return (
+    <main className="min-h-screen bg-background">
+      <GuideHero eyebrow="Land knowledge centre" title="State-wise land guides" description="Choose a state to explore practical checklists for land records, agricultural eligibility, conversion, registration, and other due-diligence topics." />
+      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14" aria-labelledby="states-heading">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div><h2 id="states-heading" className="text-2xl font-bold text-foreground">Browse all 28 states</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Select a state to open its available land policy guides.</p></div>
+          <p className="text-sm font-medium text-muted-foreground">{INDIAN_STATES.length} states · {LAND_POLICY_GUIDES.length} topics each</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {INDIAN_STATES.map((state) => <StateCard key={state.slug} name={state.name} slug={state.slug} count={LAND_POLICY_GUIDES.length} />)}
+        </div>
+        <aside className="mt-10 flex items-start gap-3 rounded-2xl border border-border bg-muted/40 p-5">
+          <BookOpenCheck aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-primary" />
+          <p className="text-sm leading-relaxed text-muted-foreground">These guides are informational checklists, not legal advice or a statement of current law. Rules can differ by district, land classification, and buyer status; confirm current requirements with the relevant state authority and a qualified local professional.</p>
+        </aside>
+      </section>
+    </main>
+  )
+}
