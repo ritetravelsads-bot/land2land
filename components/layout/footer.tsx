@@ -109,6 +109,8 @@ export default function Footer() {
     { name: "Post Property Free", href: "/sell" },
     { name: "Sell Land", href: "/sell" },
     { name: "Land Valuation Calculator", href: "/area-converter" },
+    { name: "Bigha to Acre Converter", href: "/bigha-to-acre" },
+    { name: "State-wise Land Guides", href: "/guides" },
     { name: "Farm Blog", href: "/blogs" },
     { name: "Career", href: "/career" },
     { name: "Contact", href: "/contact" },
