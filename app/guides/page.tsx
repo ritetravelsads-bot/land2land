@@ -16,7 +16,7 @@ export default function LandGuidesPage() {
       <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14" aria-labelledby="states-heading">
         <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div><h2 id="states-heading" className="text-2xl font-bold text-foreground">Browse 9 featured states</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Select a state to open its available land policy guides.</p></div>
-          <p className="text-sm font-medium text-muted-foreground">{INDIAN_STATES.length} states · {LAND_POLICY_GUIDES.length} topics each</p>
+          <p className="text-sm font-medium text-muted-foreground">{INDIAN_STATES.length} states | {LAND_POLICY_GUIDES.length} topics each</p>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {INDIAN_STATES.map((state) => <StateCard key={state.slug} name={state.name} slug={state.slug} image={state.image} count={LAND_POLICY_GUIDES.length} />)}
