@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ExternalLink, Landmark, ShieldCheck } from "lucide-react"
 import { STATE_LAND_PORTALS, type LandPolicyGuide } from "@/lib/land-guides"
@@ -29,13 +30,19 @@ export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: st
   )
 }
 
-export function StateCard({ name, slug, count }: { name: string; slug: string; count: number }) {
+export function StateCard({ name, slug, image, count }: { name: string; slug: string; image: string; count: number }) {
   return (
-    <Link href={`/guides/${slug}`} className="group flex min-h-40 flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Landmark aria-hidden="true" size={21} /></span>
-      <span className="mt-8 flex items-end justify-between gap-3">
-        <span><span className="block font-semibold text-foreground">{name}</span><span className="mt-1 block text-sm text-muted-foreground">{count} land guides</span></span>
-        <ArrowRight aria-hidden="true" className="mb-1 size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
+    <Link href={`/guides/${slug}`} className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="relative block aspect-[3/2] overflow-hidden bg-muted">
+        <Image src={image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+        <span className="absolute right-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-foreground backdrop-blur-sm">{count} guides</span>
+      </span>
+      <span className="flex items-center justify-between gap-3 p-5">
+        <span>
+          <span className="block text-lg font-semibold text-foreground">{name}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Land records, laws & due diligence</span>
+        </span>
+        <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
       </span>
     </Link>
   )
