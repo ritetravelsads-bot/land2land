@@ -331,14 +331,47 @@ export default function BlogPostForm({ initialData }: BlogPostFormProps) {
     try {
       const url = isEditing ? `/api/admin/blog/posts/${initialData._id}` : "/api/admin/blog/posts"
       const method = isEditing ? "PUT" : "POST"
+      let content = formData.content
+
+      // Pasted images can be embedded as base64 in the HTML, making the save request exceed the platform limit.
+      if (typeof window !== "undefined" && content.includes("data:image/")) {
+        const document = new DOMParser().parseFromString(content, "text/html")
+        const embeddedImages = Array.from(document.querySelectorAll("img[src^='data:image/']"))
+
+        for (const image of embeddedImages) {
+          const source = image.getAttribute("src") || ""
+          const imageBlob = await fetch(source).then((result) => result.blob())
+          if (imageBlob.size > 4 * 1024 * 1024) {
+            throw new Error("An embedded image is too large to upload. Please resize it and insert it again using the editor image button.")
+          }
+
+          const uploadFormData = new FormData()
+          uploadFormData.append("file", imageBlob, "blog-image")
+          uploadFormData.append("folder", "blog")
+          const uploadResponse = await fetch("/api/upload", { method: "POST", body: uploadFormData })
+          const uploadData = await uploadResponse.json().catch(() => ({}))
+          if (!uploadResponse.ok || !uploadData.url) {
+            throw new Error(uploadData.error || "Could not upload an embedded image. Please use the editor image button and try again.")
+          }
+          image.setAttribute("src", uploadData.url)
+        }
+
+        content = document.body.innerHTML
+      }
 
       const payload = {
         ...formData,
+        content,
         // Send categories as array for multiple selection support
         category: formData.categories,
         tags: formData.tags,
         meta_keywords: (formData.meta_keywords as string[]).join(", "),
         is_published: publishStatus,
+      }
+
+      const payloadSize = new Blob([JSON.stringify(payload)]).size
+      if (payloadSize > 4 * 1024 * 1024) {
+        throw new Error("This blog post is too large to submit. Remove embedded images or use the editor image button to upload them separately.")
       }
 
       const response = await fetch(url, {
@@ -347,12 +380,23 @@ export default function BlogPostForm({ initialData }: BlogPostFormProps) {
         body: JSON.stringify(payload),
       })
 
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || `Failed to ${isEditing ? "update" : "create"} blog post`)
+      const responseText = await response.text()
+      let responseData: { error?: string } | null = null
+      try {
+        responseData = responseText ? JSON.parse(responseText) : null
+      } catch {
+        responseData = null
       }
-      
-      await response.json()
+
+      if (!response.ok) {
+        if (response.status === 413) {
+          throw new Error("This blog post is too large to submit. Use the editor image button to upload images separately, then try again.")
+        }
+        throw new Error(responseData?.error || `Failed to ${isEditing ? "update" : "create"} blog post${responseText ? ` (HTTP ${response.status})` : ""}`)
+      }
+      if (!responseData) {
+        throw new Error("The server returned an invalid response while saving this post. Please try again, and contact support if the issue continues.")
+      }
 
       setSuccess(true)
       setFormData((prev) => ({ ...prev, is_published: publishStatus }))
