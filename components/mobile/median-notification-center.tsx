@@ -104,13 +104,11 @@ export default function MedianNotificationCenter() {
         aria-expanded={open}
         aria-controls="median-notification-panel"
         onClick={() => setOpen((value) => !value)}
-        className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e8eee5] bg-white text-[#26352b] shadow-[0_3px_12px_-8px_rgba(20,50,20,0.35)] transition-colors hover:bg-[#f4f8f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[#e8eee8] bg-white text-[#26352b] shadow-[0_3px_12px_rgba(20,40,25,0.07)] transition-colors hover:bg-[#f7faf6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
       >
         <Bell className="size-[18px]" strokeWidth={1.9} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground">
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
+          <span className="absolute right-0.5 top-0.5 size-3 rounded-full border-2 border-white bg-[#e11d2e]" aria-hidden="true" />
         )}
       </button>
 

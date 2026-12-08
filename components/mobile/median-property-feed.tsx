@@ -123,7 +123,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
   }
 
   return (
-    <article className="group relative h-full overflow-hidden rounded-[14px] border border-border/70 bg-card shadow-[0_5px_18px_-14px_rgba(20,40,20,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-15px_rgba(20,40,20,0.28)]">
+    <article className="group relative h-full overflow-hidden rounded-[16px] border border-[#edf0ed] bg-white shadow-[0_4px_14px_rgba(20,40,25,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(20,40,25,0.12)]">
 
       {/* Property Image */}
       <Link
@@ -152,17 +152,10 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
             aria-hidden="true"
           />
 
-          {/* Verification / Featured badge */}
-          {(listing.is_verified || listing.is_featured) && (
-            <span
-              className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-md ${
-                listing.is_verified
-              ? "bg-emerald-700"
-              : "bg-primary"
-            }`}
-            >
+          {listing.is_verified && (
+            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#12a84f] to-[#07843b] px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-[0_2px_7px_rgba(0,100,45,0.2)]">
               <ShieldCheck className="size-3" aria-hidden="true" />
-              {listing.is_verified ? "Verified" : "Featured"}
+              Verified
             </span>
           )}
         </div>
@@ -218,7 +211,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
             : `Save ${listing.property_name || "property"}`
         }
         aria-pressed={isSaved}
-        className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full border border-white/70 bg-white/95 text-foreground shadow-[0_3px_12px_rgba(0,0,0,0.15)] backdrop-blur-sm transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+        className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full border border-white/80 bg-white/95 text-foreground shadow-[0_3px_12px_rgba(20,40,25,0.12)] backdrop-blur-sm transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
       >
         <Heart
           className={`size-[17px] transition-colors ${

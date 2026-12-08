@@ -53,7 +53,7 @@ export default function MedianPromoCarousel() {
           />
         ))}
       </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-primary/95 via-primary/75 to-primary/10" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,55,29,0.90)_0%,rgba(0,70,35,0.62)_48%,rgba(0,60,30,0.08)_100%)]" aria-hidden="true" />
 
       <div className="flex w-full flex-col items-start justify-center p-3 pr-12 sm:max-w-[70%] sm:p-8 sm:pr-20">
         <span className="inline-flex items-center gap-1 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-2 py-1 text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:text-xs">
@@ -83,7 +83,7 @@ export default function MedianPromoCarousel() {
         </Button>
       </div>
 
-      <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-foreground/30 p-1.5 backdrop-blur-sm sm:bottom-5 sm:right-5" role="group" aria-label="Choose a promotional slide">
+      <div className="absolute bottom-2 right-2 flex items-center gap-0.5 sm:bottom-5 sm:right-5 sm:gap-1" role="group" aria-label="Choose a promotional slide">
         {slides.map((slide, index) => (
           <button
             key={slide.src}
@@ -91,7 +91,7 @@ export default function MedianPromoCarousel() {
             aria-label={`Show banner ${index + 1} of ${slides.length}`}
             aria-pressed={activeSlide === index}
             onClick={() => setActiveSlide(index)}
-            className={`flex size-7 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground ${activeSlide === index ? "bg-primary-foreground/20" : "bg-transparent"}`}
+            className="flex size-5 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground sm:size-7"
           >
             <span className={`h-1.5 rounded-full bg-primary-foreground transition-all motion-reduce:transition-none ${activeSlide === index ? "w-4 opacity-100" : "w-1.5 opacity-65"}`} aria-hidden="true" />
           </button>

@@ -76,7 +76,7 @@ export default function MedianPopularLocations() {
                 key={`${location.city}-${location.state}`}
                 href={`/properties?${params.toString()}`}
                 aria-label={`Explore ${location.count} ${location.count === 1 ? "listing" : "listings"} in ${location.city}${location.state ? `, ${location.state}` : ""}`}
-                className="group relative flex h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[12px] border border-border/50 bg-muted shadow-[0_5px_15px_-10px_rgba(0,0,0,0.32)] transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl"
+                className="l2l-location-card group relative flex h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[12px] border border-white/60 bg-muted transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl"
               >
                 {location.image ? (
                   <img src={location.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
