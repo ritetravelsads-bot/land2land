@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import useSWR from "swr"
+import { getSafeInternalHref } from "@/lib/safe-internal-href"
 import { Award, Bell, Building2, CheckCheck, MessageSquare, X } from "lucide-react"
 
 type NotificationItem = {
@@ -181,7 +182,7 @@ export default function MedianNotificationCenter() {
               <ul className="divide-y divide-border">
                 {notifications.map((item) => {
                   const Icon = getNotificationIcon(item.type)
-                  const href = item.href.startsWith("/") && !item.href.startsWith("//") ? item.href : "/"
+                  const href = getSafeInternalHref(item.href)
                   const unread = !item.read_at
                   return (
                     <li key={item._id} className={`flex items-stretch ${unread ? "bg-primary/[0.04]" : ""}`}>

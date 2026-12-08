@@ -1,4 +1,5 @@
 import type { Db, Document } from "mongodb"
+import { getSafeInternalHref } from "@/lib/safe-internal-href"
 
 export const NOTIFICATIONS_COLLECTION = "notifications"
 
@@ -67,9 +68,7 @@ export async function createUserNotification(
   if (!userId || !input.eventId) return
   await ensureNotificationIndexes(db)
 
-  const safeHref = input.href.startsWith("/") && !input.href.startsWith("//")
-    ? input.href.slice(0, 512)
-    : "/"
+  const safeHref = getSafeInternalHref(input.href)
   const notificationId = `${input.type}:${userId}:${input.eventId}`
 
   await getNotificationCollection(db).updateOne(

@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth"
 import { getDatabase } from "@/lib/mongodb"
 import { ensureNotificationIndexes, getNotificationCollection } from "@/lib/notifications"
+import { getSafeInternalHref } from "@/lib/safe-internal-href"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
@@ -29,8 +30,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         notifications: documents.map((item) => ({
-          ...item,
           _id: String(item._id),
+          type: item.type,
+          title: item.title,
+          description: item.description,
+          href: getSafeInternalHref(item.href),
           created_at: item.created_at instanceof Date ? item.created_at.toISOString() : item.created_at,
           read_at: item.read_at instanceof Date ? item.read_at.toISOString() : item.read_at,
         })),
