@@ -123,14 +123,14 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
   }
 
   return (
-    <article className="group relative h-full overflow-hidden rounded-[20px] border border-border/70 bg-card shadow-[0_5px_22px_-15px_rgba(20,40,20,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-15px_rgba(20,40,20,0.28)]">
+    <article className="group relative h-full overflow-hidden rounded-[14px] border border-border/70 bg-card shadow-[0_5px_18px_-14px_rgba(20,40,20,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-15px_rgba(20,40,20,0.28)]">
 
       {/* Property Image */}
       <Link
         href={getPropertyUrl(listing)}
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-[#edf1e9]">
+        <div className="relative aspect-[2.2/1] w-full overflow-hidden bg-muted">
 
           {image ? (
             <img
@@ -157,27 +157,27 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
             <span
               className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-md ${
                 listing.is_verified
-                  ? "bg-emerald-700"
-                  : "bg-primary"
-              }`}
+              ? "bg-emerald-700"
+              : "bg-primary"
+            }`}
             >
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
+              <ShieldCheck className="size-3" aria-hidden="true" />
               {listing.is_verified ? "Verified" : "Featured"}
             </span>
           )}
         </div>
 
         {/* Property Information */}
-        <div className="flex min-h-[116px] flex-col gap-2 p-3 sm:p-3.5">
+        <div className="flex min-h-[62px] flex-col gap-1 p-1.5 sm:min-h-[88px] sm:p-3.5">
 
           {/* Property Name */}
-          <h3 className="line-clamp-1 text-[13px] font-bold leading-[1.35] tracking-[-0.025em] text-foreground sm:text-[15px]">
+          <h3 className="line-clamp-1 text-[11px] font-bold leading-[1.25] tracking-[-0.02em] text-foreground sm:text-[15px]">
             {listing.property_name || "Land listing"}
           </h3>
 
           {/* Property Location */}
           {location && (
-            <p className="flex min-w-0 items-center gap-1.5 text-[10px] font-medium text-muted-foreground sm:text-xs">
+            <p className="flex min-w-0 items-center gap-1 text-[10px] leading-tight font-medium text-muted-foreground sm:text-xs">
               <MapPin
                 className="size-3.5 shrink-0 text-primary"
                 aria-hidden="true"
@@ -187,7 +187,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
           )}
 
           {/* Area and Price */}
-          <div className="mt-auto flex items-end justify-between gap-2 border-t border-border/70 pt-2.5">
+          <div className="mt-auto flex items-end justify-between gap-1.5 border-t border-border/70 pt-1">
 
             {area ? (
               <span className="flex min-w-0 items-center gap-1 text-[10px] font-medium text-muted-foreground sm:text-xs">
@@ -201,7 +201,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
               <span />
             )}
 
-            <p className="min-w-0 truncate text-right text-[13px] font-extrabold leading-tight tracking-[-0.02em] text-primary sm:text-base">
+              <p className="min-w-0 truncate text-right text-[14px] font-extrabold leading-tight tracking-[-0.02em] text-primary sm:text-base">
               {price}
             </p>
           </div>
@@ -218,7 +218,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
             : `Save ${listing.property_name || "property"}`
         }
         aria-pressed={isSaved}
-        className="absolute right-2.5 top-2.5 flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/95 text-foreground shadow-[0_3px_12px_rgba(0,0,0,0.15)] backdrop-blur-sm transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+        className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full border border-white/70 bg-white/95 text-foreground shadow-[0_3px_12px_rgba(0,0,0,0.15)] backdrop-blur-sm transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
       >
         <Heart
           className={`size-[17px] transition-colors ${
@@ -247,12 +247,12 @@ function PropertyCardSkeleton({
           : "w-full"
       }`}
     >
-      <div className="aspect-[1.55/1] animate-pulse bg-muted" />
+      <div className="aspect-[2.2/1] animate-pulse bg-muted" />
 
-      <div className="space-y-3 p-3.5">
-        <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+      <div className="flex min-h-[62px] flex-col gap-1 p-1.5 sm:min-h-[88px] sm:p-3.5">
+        <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
         <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
-        <div className="flex justify-between border-t border-border pt-3">
+        <div className="mt-auto flex justify-between border-t border-border pt-1.5">
           <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
           <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
         </div>
@@ -286,21 +286,21 @@ export default function MedianPropertyFeed({
   return (
     <section
       aria-labelledby={headingId}
-      className="py-5"
+      className="pb-2 pt-4 sm:py-5"
     >
       {/* Section Header */}
-      <div className="mb-4 flex items-center justify-between gap-3 px-5 sm:px-6">
+      <div className="mb-2 flex items-center justify-between gap-3 px-[18px] sm:mb-3 sm:px-6">
 
         <div className="min-w-0">
           <h2
             id={headingId}
-            className="border-l-[5px] border-primary pl-3 text-[19px] font-bold tracking-[-0.035em] text-foreground sm:text-[21px]"
+            className="border-l-4 border-primary pl-2 text-[16px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:pl-3 sm:text-[21px]"
           >
             {title}
           </h2>
 
           {description && (
-            <p className="mt-1.5 pl-4 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+            <p className="mt-1 pl-3 text-[10px] leading-tight text-muted-foreground sm:text-xs">
               {description}
             </p>
           )}
@@ -308,7 +308,7 @@ export default function MedianPropertyFeed({
 
         <Link
           href={href}
-          className="flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[10px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
         >
           See All
           <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -320,8 +320,8 @@ export default function MedianPropertyFeed({
         <div
           className={
             layout === "grid"
-              ? "grid grid-cols-2 gap-3 px-5 sm:gap-4 sm:px-6"
-              : "scrollbar-hide flex gap-3 overflow-hidden px-5 sm:px-6"
+              ? "grid grid-cols-2 gap-2.5 px-[18px] sm:gap-4 sm:px-6"
+              : "scrollbar-hide flex gap-3 overflow-hidden px-[18px] sm:px-6"
           }
           aria-label={`Loading ${title.toLowerCase()}`}
           aria-busy="true"
@@ -352,8 +352,8 @@ export default function MedianPropertyFeed({
         <div
           className={
             layout === "grid"
-              ? "grid grid-cols-2 gap-3 px-5 sm:gap-4 sm:px-6"
-              : "scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:gap-4 sm:px-6"
+              ? "grid grid-cols-2 gap-2.5 px-[18px] sm:gap-4 sm:px-6"
+              : "scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto px-[18px] pb-2 sm:gap-4 sm:px-6"
           }
         >
           {listings.map((listing) => (

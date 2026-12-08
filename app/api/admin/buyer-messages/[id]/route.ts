@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { ObjectId } from "mongodb"
+import { createUserNotification } from "@/lib/notifications"
 
 // GET a single thread (admin)
 export async function GET(
@@ -88,6 +89,21 @@ export async function PATCH(
 
     if (!result) {
       return NextResponse.json({ error: "Thread not found" }, { status: 404 })
+    }
+
+    if (reply?.trim() && result.buyer_user_id) {
+      const lastMessage = Array.isArray(result.messages) ? result.messages[result.messages.length - 1] : null
+      try {
+        await createUserNotification(db, String(result.buyer_user_id), {
+          eventId: String(lastMessage?.id || `${id}:${now.toISOString()}`),
+          type: "buyer_message_reply",
+          title: "New reply to your message",
+          description: `An administrator replied to “${result.subject || "your conversation"}”.`,
+          href: "/buyer/messages",
+        })
+      } catch (notificationError) {
+        console.error("[v0] Could not create buyer reply notification:", notificationError)
+      }
     }
 
     return NextResponse.json({ ...result, _id: result._id.toString() })

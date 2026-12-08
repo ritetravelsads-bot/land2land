@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth"
 import { ObjectId } from "mongodb"
 import { type NextRequest, NextResponse } from "next/server"
 import { AgentSubscriptionError, removeListingWithQuotaRefund, parseObjectId } from "@/lib/agent-subscriptions"
+import { validatePropertyRequiredFields } from "@/lib/property-validation"
+import { createUserNotification } from "@/lib/notifications"
 
 // Disable caching for this route
 export const dynamic = "force-dynamic"
@@ -96,6 +98,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     // Keep moderation and quota state on the dedicated review/quota workflow.
     const currentProperty = await db.collection("listings").findOne({ _id: objectId })
     if (!currentProperty) return NextResponse.json({ error: "Property not found" }, { status: 404 })
+    const validationError = validatePropertyRequiredFields(body, currentProperty)
+    if (validationError) return NextResponse.json(validationError, { status: 400 })
+    if (Object.prototype.hasOwnProperty.call(body, "property_name")) body.property_name = body.property_name.trim()
+    if (Object.prototype.hasOwnProperty.call(body, "lowest_price")) body.lowest_price = Number(body.lowest_price)
     if (body.review_status !== undefined && body.review_status !== currentProperty.review_status) {
       return NextResponse.json({ error: "Use the review queue to approve or reject a listing." }, { status: 409 })
     }
@@ -163,6 +169,26 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
     if (result.matchedCount === 0) {
       return NextResponse.json({ error: "Property not found" }, { status: 404 })
+    }
+
+    if (body.status !== undefined && body.status !== currentProperty.status && currentProperty.associate) {
+      const ownerId = String(currentProperty.associate)
+      const owner = ObjectId.isValid(ownerId)
+        ? await db.collection("users").findOne({ _id: new ObjectId(ownerId) }, { projection: { user_type: 1 } })
+        : null
+      if (owner?.user_type === "associate") {
+        try {
+          await createUserNotification(db, ownerId, {
+            eventId: `${id}:${String(currentProperty.updated_at || "legacy")}:${String(body.status)}`,
+            type: "listing_status_updated",
+            title: "Listing status updated",
+            description: `${currentProperty.property_name || "Your listing"} is now marked ${String(body.status)}.`,
+            href: `/associate/properties/${id}/edit`,
+          })
+        } catch (notificationError) {
+          console.error("[v0] Could not create listing status notification:", notificationError)
+        }
+      }
     }
 
     const updatedProperty = await db.collection("listings").findOne({ _id: objectId })

@@ -135,6 +135,13 @@ html {
   }
 }
 
+html.property-form-page,
+html.property-form-page body,
+.property-submission-form {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* 2. Reduce rendering complexity on mobile */
 @media (max-width: 767px) {
   /* Simplify animations on mobile for better performance */
@@ -834,6 +841,14 @@ header.header-scroll-aware.header-scrolled {
   }
 }
 
+/* The compact native homepage should size by its real content, not the generic
+   off-screen section placeholders used by the marketing site. */
+.land-app-home section {
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+  contain-intrinsic-block-size: auto;
+}
+
 /* ---------------------------------------------------------------------------
    Native app / Median wrapper + installed-PWA tweaks.
    These only apply when MedianBridge tags <html> with .median-app / .pwa-standalone
@@ -864,19 +879,16 @@ header.header-scroll-aware.header-scrolled {
 */
 .median-app header,
 .pwa-standalone header {
-  /* Let the header grow to include the status-bar safe-area — do NOT add
-     padding-top on the header itself because it has a fixed height:64px set
-     inline. Instead override the height to calc(64px + inset) so the nav
-     content never gets squished underneath the status bar text. */
-  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  /* Keep app chrome compact while leaving room for the native status bar. */
+  height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
   padding-top: 0 !important;
   background-color: white;
 }
 
 .median-app header nav,
 .pwa-standalone header nav {
-  /* Push the row of logo+icons down by the status-bar height so they sit
-     in the visible 64px band below the carrier/time text. */
+  /* Keep the logo and controls centered in the compact header below the status bar. */
   padding-top: env(safe-area-inset-top, 0px);
   height: 100%;
   align-items: center;
@@ -884,7 +896,7 @@ header.header-scroll-aware.header-scrolled {
 
 .median-app header + div[aria-hidden="true"],
 .pwa-standalone header + div[aria-hidden="true"] {
-  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  height: calc(52px + env(safe-area-inset-top, 0px)) !important;
 }
 
 .median-app .bottom-nav-container,
@@ -925,7 +937,7 @@ header.header-scroll-aware.header-scrolled {
 
 .median-app .mobile-navigation,
 .pwa-standalone .mobile-navigation {
-  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  top: calc(52px + env(safe-area-inset-top, 0px)) !important;
 }
 
 /* ---- Hide footer in the app wrapper — bottom nav replaces it ---- */
@@ -944,8 +956,8 @@ header.header-scroll-aware.header-scrolled {
 @media (max-width: 1023px) {
   .median-app header a img,
   .pwa-standalone header a img {
-    width: 140px !important;
-    max-width: 140px;
+    width: 136px !important;
+    max-width: 136px;
   }
 }
 
@@ -1545,6 +1557,31 @@ header.header-scroll-aware.header-scrolled {
   .pwa-standalone main p {
     line-height: 1.45;
   }
+
+  .median-app main.land-app-home h1,
+  .pwa-standalone main.land-app-home h1 {
+    font-size: clamp(21px, 5.6vw, 23px);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+  }
+
+  .median-app main.land-app-home h2[id],
+  .pwa-standalone main.land-app-home h2[id] {
+    font-size: clamp(16px, 4.2vw, 18px);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+
+  .median-app main.land-app-home h3,
+  .pwa-standalone main.land-app-home h3 {
+    font-size: clamp(11px, 3vw, 12px);
+    line-height: 1.25;
+  }
+
+  .median-app main.land-app-home p,
+  .pwa-standalone main.land-app-home p {
+    line-height: 1.35;
+  }
 }
 
 /* Native-feeling horizontal category, property and location carousels. */
@@ -1698,14 +1735,14 @@ header.header-scroll-aware.header-scrolled {
 }
 
 /* Smaller phones: 320px - 374px */
-@media (max-width: 374px) {
+  @media (max-width: 374px) {
   .l2l-bottom-nav {
     padding-left: 6px;
     padding-right: 6px;
   }
 
   .l2l-bottom-nav-pill {
-    height: 68px;
+    height: 60px;
     border-radius: 24px;
     padding-left: 2px;
     padding-right: 2px;
@@ -1725,33 +1762,33 @@ header.header-scroll-aware.header-scrolled {
   }
 
   .l2l-bottom-nav-add {
-    width: 56px;
-    height: 56px;
-    min-width: 56px;
-    min-height: 56px;
-    margin-top: -23px;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+    margin-top: -22px;
   }
 }
 
 /* Standard phones: 375px - 499px */
-@media (min-width: 375px) and (max-width: 499px) {
+  @media (min-width: 375px) and (max-width: 499px) {
   .l2l-bottom-nav-pill {
-    height: 72px;
+    height: 62px;
   }
 
   .l2l-bottom-nav-add {
-    width: 64px;
-    height: 64px;
-    min-width: 64px;
-    min-height: 64px;
-    margin-top: -26px;
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    min-height: 58px;
+    margin-top: -24px;
   }
 }
 
 /* Tablets and larger mobile layouts */
-@media (min-width: 500px) and (max-width: 767px) {
+  @media (min-width: 500px) and (max-width: 767px) {
   .l2l-bottom-nav-pill {
-    height: 76px;
+    height: 68px;
   }
 
   .l2l-bottom-nav-add {

@@ -1,28 +1,21 @@
-
 "use client"
 
 import Link from "next/link"
 import useSWR from "swr"
 import { ArrowRight, MapPin, Map as MapIcon } from "lucide-react"
 
-interface PropertySummary {
-  city?: string
-  state?: string
-  main_thumbnail?: string
-  images?: string[]
-}
-
-interface PropertyResponse {
-  properties: PropertySummary[]
-}
-
 interface LocationItem {
   city: string
+  state: string
   image?: string
   count: number
 }
 
-const fetcher = async (url: string): Promise<PropertyResponse> => {
+interface LocationResponse {
+  locations: LocationItem[]
+}
+
+const fetcher = async (url: string): Promise<LocationResponse> => {
   const response = await fetch(url)
 
   if (!response.ok) {
@@ -34,166 +27,84 @@ const fetcher = async (url: string): Promise<PropertyResponse> => {
 
 function LocationSkeleton() {
   return (
-    <div className="flex gap-2.5 overflow-hidden px-5 sm:px-6">
-      {[0, 1, 2, 3].map((item) => (
-        <div
-          key={item}
-          className="aspect-[1.55/1] w-[26vw] min-w-[6.5rem] max-w-[13rem] shrink-0 animate-pulse rounded-[15px] bg-muted"
-        />
+    <div className="scrollbar-hide flex gap-2 overflow-hidden px-[18px] sm:px-6" aria-label="Loading popular locations" aria-busy="true">
+      {[0, 1, 2].map((item) => (
+        <div key={item} className="h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 animate-pulse rounded-[12px] bg-muted sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl" />
       ))}
     </div>
   )
 }
 
 export default function MedianPopularLocations() {
-  const { data, error, isLoading } = useSWR<PropertyResponse>(
-    "/api/properties?limit=60&sort=newest",
+  const { data, error, isLoading } = useSWR<LocationResponse>(
+    "/api/properties?groupBy=city&limit=8",
     fetcher,
-    {
-      revalidateOnFocus: false,
-    }
+    { revalidateOnFocus: false },
   )
 
-  // Group real listings by city and use the first available property
-  // image for that city.
-  const locations: LocationItem[] = Array.from(
-    (data?.properties ?? []).reduce((map, property) => {
-      const city = property.city?.trim()
-
-      if (!city) return map
-
-      const existing = map.get(city)
-
-      if (existing) {
-        existing.count += 1
-
-        if (
-          !existing.image &&
-          (property.main_thumbnail || property.images?.[0])
-        ) {
-          existing.image =
-            property.main_thumbnail || property.images?.[0]
-        }
-      } else {
-        map.set(city, {
-          city,
-          image: property.main_thumbnail || property.images?.[0],
-          count: 1,
-        })
-      }
-
-      return map
-    }, new Map<string, LocationItem>()).values()
-  ).slice(0, 8)
+  const locations = data?.locations ?? []
 
   return (
-    <section
-      aria-labelledby="app-locations-heading"
-      className="py-5"
-    >
-      {/* Section Heading */}
-      <div className="mb-3.5 flex items-center justify-between gap-3 px-5 sm:px-6">
-
-        <h2
-          id="app-locations-heading"
-          className="border-l-[5px] border-primary pl-3 text-[19px] font-bold tracking-[-0.035em] text-foreground sm:text-[21px]"
-        >
+    <section aria-labelledby="app-locations-heading" className="py-1.5 sm:py-3">
+      <div className="mb-2 flex items-center justify-between gap-3 px-[18px] sm:px-6">
+        <h2 id="app-locations-heading" className="border-l-4 border-primary pl-2 text-[16px] font-bold leading-tight tracking-[-0.035em] text-foreground sm:pl-3 sm:text-xl">
           Popular Locations
         </h2>
-
         <Link
           href="/properties"
-          className="flex min-h-10 shrink-0 items-center gap-1 rounded-full px-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[10px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
         >
           See All
-          <ArrowRight
-            className="size-3.5"
-            aria-hidden="true"
-          />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
 
-      {/* Loading State */}
       {isLoading ? (
         <LocationSkeleton />
       ) : error ? (
-        <p
-          role="alert"
-          className="mx-5 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground"
-        >
+        <p role="alert" className="mx-4 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground sm:mx-6">
           Popular locations are temporarily unavailable.
         </p>
       ) : locations.length > 0 ? (
-        /* Location Cards */
-        <div className="scrollbar-hide flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-2 sm:gap-3 sm:px-6">
+        <div className="scrollbar-hide flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-[18px] pb-1 sm:gap-3 sm:px-6">
+          {locations.map((location) => {
+            const params = new URLSearchParams({ city: location.city, sort: "newest" })
+            if (location.state) params.set("state", location.state)
 
-          {locations.map((location) => (
-            <Link
-              key={location.city}
-              href={`/properties?city=${encodeURIComponent(location.city)}`}
-              aria-label={`Explore properties in ${location.city}`}
-              className="group relative flex aspect-[1.55/1] w-[26vw] min-w-[6.5rem] max-w-[13rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[15px] border border-border/40 bg-muted shadow-[0_5px_15px_-10px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-
-              {/* Location Image */}
-              {location.image ? (
-                <img
-                  src={location.image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#e9efe5]">
-                  <MapIcon className="size-8 text-primary/40" aria-hidden="true" />
-                </div>
-              )}
-
-              {/* Dark Image Overlay */}
-              <span
-                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-                aria-hidden="true"
-              />
-
-              {/* Location Name and Listing Information */}
-              <span className="relative z-10 flex flex-col gap-0.5 p-2 sm:p-3">
-
-                <span className="flex min-w-0 items-center gap-1 text-[11px] font-bold leading-tight text-white sm:text-sm">
-                  <MapPin
-                    className="size-3 shrink-0 fill-white text-white sm:size-3.5"
-                    aria-hidden="true"
-                  />
-
-                  <span className="truncate">
-                    {location.city}
+            return (
+              <Link
+                key={`${location.city}-${location.state}`}
+                href={`/properties?${params.toString()}`}
+                aria-label={`Explore ${location.count} ${location.count === 1 ? "listing" : "listings"} in ${location.city}${location.state ? `, ${location.state}` : ""}`}
+                className="group relative flex h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[12px] border border-border/50 bg-muted shadow-[0_5px_15px_-10px_rgba(0,0,0,0.32)] transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl"
+              >
+                {location.image ? (
+                  <img src={location.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center bg-muted">
+                    <MapIcon className="size-8 text-primary/40" aria-hidden="true" />
+                  </span>
+                )}
+                <span className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/25 to-transparent" aria-hidden="true" />
+                <span className="relative z-10 flex min-w-0 flex-col gap-0.5 p-2.5 sm:p-3">
+                  <span className="flex min-w-0 items-center gap-1 text-[10px] font-bold leading-tight text-card sm:text-sm">
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{location.city}</span>
+                  </span>
+                  {location.state && <span className="hidden truncate pl-[18px] text-[11px] leading-tight text-card/85 sm:block">{location.state}</span>}
+                  <span className="pl-[15px] text-[10px] font-medium leading-tight text-card/90 sm:pl-[18px] sm:text-[11px]">
+                    {location.count.toLocaleString("en-IN")} {location.count === 1 ? "listing" : "listings"}
                   </span>
                 </span>
-
-                <span className="truncate pl-4 text-[9px] font-medium leading-tight text-white/90 sm:pl-5 sm:text-[11px]">
-                  Explore properties
-                </span>
-
-              </span>
-            </Link>
-          ))}
-
+              </Link>
+            )
+          })}
         </div>
       ) : (
-        /* Empty State */
-        <div className="mx-5 rounded-xl border border-dashed border-border bg-card p-5 text-center">
-          <MapPin
-            className="mx-auto size-7 text-primary/40"
-            aria-hidden="true"
-          />
-
-          <p className="mt-2 text-sm font-semibold text-foreground">
-            No locations available
-          </p>
-
-          <p className="mt-1 text-xs text-muted-foreground">
-            Locations will appear as published listings become available.
-          </p>
+        <div className="mx-4 rounded-xl border border-dashed border-border bg-card p-5 text-center sm:mx-6">
+          <MapPin className="mx-auto size-7 text-primary/40" aria-hidden="true" />
+          <p className="mt-2 text-sm font-semibold text-foreground">No locations available</p>
+          <p className="mt-1 text-xs text-muted-foreground">Locations will appear as public listings are added.</p>
         </div>
       )}
     </section>

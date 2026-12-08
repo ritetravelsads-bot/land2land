@@ -2,6 +2,7 @@ import { getDatabase } from "@/lib/mongodb"
 import { getCurrentUser } from "@/lib/auth"
 import { ObjectId } from "mongodb"
 import { type NextRequest, NextResponse } from "next/server"
+import { validatePropertyRequiredFields } from "@/lib/property-validation"
 import { AgentSubscriptionError, removeListingWithQuotaRefund, updateAssociateListingWithQuota } from "@/lib/agent-subscriptions"
 
 export async function GET(
@@ -46,6 +47,17 @@ export async function PUT(
 
     const db = await getDatabase()
     const body = await req.json()
+    const ownershipFilter = user.user_type === "admin"
+      ? { _id: new ObjectId(id) }
+      : { _id: new ObjectId(id), associate: { $in: [user._id, user._id?.toString()] } }
+    const existingProperty = await db.collection("listings").findOne(ownershipFilter)
+    if (!existingProperty) {
+      return NextResponse.json({ error: "Property not found or unauthorized" }, { status: 404 })
+    }
+    const validationError = validatePropertyRequiredFields(body, existingProperty)
+    if (validationError) return NextResponse.json(validationError, { status: 400 })
+    if (Object.prototype.hasOwnProperty.call(body, "property_name")) body.property_name = body.property_name.trim()
+    if (Object.prototype.hasOwnProperty.call(body, "lowest_price")) body.lowest_price = Number(body.lowest_price)
 
     let slug = body.slug
     if (!slug && body.property_name) {
@@ -77,10 +89,6 @@ export async function PUT(
       created_at: _ca,
       ...safeBody
     } = body as Record<string, any>
-
-    const ownershipFilter = isAdmin
-      ? { _id: new ObjectId(id) }
-      : { _id: new ObjectId(id), associate: { $in: [user._id, user._id?.toString()] } }
 
     if (!isAdmin) {
       await updateAssociateListingWithQuota({

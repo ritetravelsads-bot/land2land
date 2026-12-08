@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ArrowRight, Check } from "lucide-react"
@@ -23,6 +23,7 @@ export default function PropertyFormMultiStep({
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
   
   const defaultFormData = {
     property_name: "",
@@ -139,6 +140,40 @@ export default function PropertyFormMultiStep({
 
   const handleStepChange = (field: string, value: any) => {
     setFormData((prev: any) => ({ ...prev, [field]: value }))
+    setValidationErrors((prev) => {
+      if (!prev[field]) return prev
+      const next = { ...prev }
+      delete next[field]
+      return next
+    })
+  }
+
+  useEffect(() => {
+    const invalidId = currentStep === 1 ? "property-name" : currentStep === 2 ? "property-price" : null
+    if (!invalidId) return
+    const frame = window.requestAnimationFrame(() => {
+      const input = document.getElementById(invalidId) as HTMLInputElement | null
+      if (input?.getAttribute("aria-invalid") === "true") {
+        input.scrollIntoView({ behavior: "smooth", block: "center" })
+        input.focus({ preventScroll: true })
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [currentStep, validationErrors])
+
+  const validateRequiredFields = () => {
+    const errors: Record<string, string> = {}
+    const propertyName = typeof formData.property_name === "string" ? formData.property_name.trim() : ""
+    const priceText = typeof formData.lowest_price === "string" ? formData.lowest_price.trim() : formData.lowest_price
+    const price = priceText === "" || priceText === null || priceText === undefined ? Number.NaN : Number(priceText)
+
+    if (!propertyName) errors.property_name = "Property name is required."
+    if (!Number.isFinite(price) || price <= 0) errors.lowest_price = "Enter a valid price greater than zero."
+
+    setValidationErrors(errors)
+    if (errors.property_name) setCurrentStep(1)
+    else if (errors.lowest_price) setCurrentStep(2)
+    return Object.keys(errors).length === 0
   }
 
   const handleNext = () => {
@@ -154,6 +189,7 @@ export default function PropertyFormMultiStep({
   }
 
   const handleSubmit = async () => {
+    if (!validateRequiredFields()) return
     setLoading(true)
     try {
       const method = isEdit ? "PUT" : "POST"
@@ -204,6 +240,9 @@ export default function PropertyFormMultiStep({
         } else {
           router.push(`/properties/${slug || id}`)
         }
+      } else if (data.field === "property_name" || data.field === "lowest_price") {
+        setValidationErrors({ [data.field]: data.error || "Please check this field." })
+        setCurrentStep(data.field === "property_name" ? 1 : 2)
       } else {
         alert(`Error saving property: ${data.error || data.message || "Unknown error"}`)
       }
@@ -223,7 +262,7 @@ export default function PropertyFormMultiStep({
   ]
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
+    <div className="property-submission-form w-full max-w-3xl mx-auto overscroll-y-contain">
       {/* Step Indicator */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
@@ -254,8 +293,8 @@ export default function PropertyFormMultiStep({
 
       {/* Form Steps */}
       <div className="bg-card border border-border rounded-lg p-6 mb-6">
-        {currentStep === 1 && <PropertyFormStep1 formData={formData} onChange={handleStepChange} />}
-        {currentStep === 2 && <PropertyFormStep2 formData={formData} onChange={handleStepChange} />}
+        {currentStep === 1 && <PropertyFormStep1 formData={formData} onChange={handleStepChange} errors={validationErrors} />}
+        {currentStep === 2 && <PropertyFormStep2 formData={formData} onChange={handleStepChange} errors={validationErrors} />}
         {currentStep === 3 && <PropertyFormStep3 formData={formData} onChange={handleStepChange} />}
         {currentStep === 4 && <PropertyFormStep4 formData={formData} onChange={handleStepChange} />}
       </div>

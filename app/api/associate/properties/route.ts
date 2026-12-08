@@ -1,6 +1,8 @@
 import { getDatabase } from "@/lib/mongodb"
 import { getCurrentUser } from "@/lib/auth"
 import { type NextRequest, NextResponse } from "next/server"
+import { normalizePropertyRequiredFields, validatePropertyRequiredFields } from "@/lib/property-validation"
+import { notifyRoleUsers } from "@/lib/notifications"
 
 export async function GET(req: NextRequest) {
   try {
@@ -36,10 +38,15 @@ export async function POST(req: NextRequest) {
 
     const db = await getDatabase()
     const body = await req.json()
+    const validationError = validatePropertyRequiredFields(body)
+    if (validationError) {
+      return NextResponse.json(validationError, { status: 400 })
+    }
+    const normalizedBody = normalizePropertyRequiredFields(body)
 
-    let slug = body.slug
-    if (!slug && body.property_name) {
-      slug = body.property_name
+    let slug = normalizedBody.slug
+    if (!slug && normalizedBody.property_name) {
+      slug = normalizedBody.property_name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "")
@@ -56,7 +63,7 @@ export async function POST(req: NextRequest) {
     const isAdmin = user.user_type === "admin"
 
     const property = {
-      ...body,
+      ...normalizedBody,
       slug,
       associate: user._id,
       review_status: isAdmin ? "approved" : "pending",
@@ -69,6 +76,19 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await db.collection("listings").insertOne(property)
+    if (!isAdmin) {
+      try {
+        await notifyRoleUsers(db, "admin", {
+          eventId: result.insertedId.toString(),
+          type: "listing_submitted",
+          title: "New property submission",
+          description: `${property.property_name} is ready for review.`,
+          href: "/admin/properties/review",
+        })
+      } catch (notificationError) {
+        console.error("[v0] Could not create listing submission notifications:", notificationError)
+      }
+    }
     return NextResponse.json({ _id: result.insertedId, ...property }, { status: 201 })
   } catch (error) {
     console.error("[v0] Error creating property:", error)

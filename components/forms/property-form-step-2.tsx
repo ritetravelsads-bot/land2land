@@ -28,7 +28,7 @@ const UNIT_LABELS: Record<string, string> = {
   kanal: "Kanal",
 }
 
-export default function PropertyFormStep2({ formData, onChange }: any) {
+export default function PropertyFormStep2({ formData, onChange, errors = {} }: any) {
   // Helper to display formatted price preview
   const getPricePreview = (value: number | string | undefined) => {
     if (!value) return ""
@@ -80,13 +80,23 @@ export default function PropertyFormStep2({ formData, onChange }: any) {
       <div>
         <label className="text-xs font-medium text-muted-foreground block mb-1.5">Total Price (₹) *</label>
         <input
+          id="property-price"
           type="number"
-          value={formData.lowest_price}
+          min="0.01"
+          step="any"
+          inputMode="decimal"
+          value={formData.lowest_price ?? ""}
           onChange={(e) => onChange("lowest_price", e.target.value)}
           placeholder="e.g., 5000000"
-          className="w-full px-3 py-2 text-sm border border-border rounded-md bg-input focus:outline-none focus:ring-1 focus:ring-ring"
+          required
+          aria-invalid={Boolean(errors.lowest_price)}
+          aria-describedby={errors.lowest_price ? "property-price-error" : undefined}
+          className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring ${errors.lowest_price ? "border-destructive" : "border-border"} bg-input`}
         />
-        {formData.lowest_price && (
+        {errors.lowest_price ? (
+          <p id="property-price-error" role="alert" className="mt-1 text-xs text-destructive">{errors.lowest_price}</p>
+        ) : null}
+        {formData.lowest_price && !errors.lowest_price && (
           <p className="text-xs text-primary mt-1 font-medium">
             Display: ₹{getPricePreview(formData.lowest_price)}
           </p>

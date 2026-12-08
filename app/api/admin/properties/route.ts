@@ -2,6 +2,8 @@ import { getDatabase } from "@/lib/mongodb"
 import { getCurrentUser } from "@/lib/auth"
 import { ObjectId } from "mongodb"
 import { type NextRequest, NextResponse } from "next/server"
+import { normalizePropertyRequiredFields, validatePropertyRequiredFields } from "@/lib/property-validation"
+import { createUserNotification } from "@/lib/notifications"
 
 // Disable caching for admin routes
 export const dynamic = "force-dynamic"
@@ -121,6 +123,11 @@ export async function POST(req: NextRequest) {
 
     const db = await getDatabase()
     const body = await req.json()
+    const validationError = validatePropertyRequiredFields(body)
+    if (validationError) {
+      return NextResponse.json(validationError, { status: 400 })
+    }
+    Object.assign(body, normalizePropertyRequiredFields(body))
     let agentOwner: ObjectId | null = null
     if (body.associate) {
       if (!ObjectId.isValid(String(body.associate))) {
@@ -181,6 +188,19 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await db.collection("listings").insertOne(property)
+    if (agentOwner) {
+      try {
+        await createUserNotification(db, agentOwner.toString(), {
+          eventId: result.insertedId.toString(),
+          type: "listing_assigned",
+          title: "A property was assigned to you",
+          description: `You are the owner of ${property.property_name}.`,
+          href: `/associate/properties/${result.insertedId.toString()}/edit`,
+        })
+      } catch (notificationError) {
+        console.error("[v0] Could not create listing assignment notification:", notificationError)
+      }
+    }
     return NextResponse.json({ _id: result.insertedId, ...property }, { status: 201 })
   } catch (error) {
     console.error("[v0] Error creating property:", error)

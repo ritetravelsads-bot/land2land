@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
 import { RefreshCw } from "lucide-react"
 
 /**
@@ -17,12 +18,15 @@ const THRESHOLD = 72 // px the user must pull before a refresh triggers
 const MAX_PULL = 120 // clamp so the indicator never travels too far
 
 export default function PullToRefresh() {
+  const pathname = usePathname()
+  const isPropertyForm = /\/properties\/(?:new|[^/]+\/edit)(?:\/|$)/.test(pathname || "")
   const [enabled, setEnabled] = useState(false)
   const [pull, setPull] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
 
   const startY = useRef(0)
   const tracking = useRef(false)
+  const formGestureStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const root = document.documentElement
@@ -31,7 +35,67 @@ export default function PullToRefresh() {
   }, [])
 
   useEffect(() => {
-    if (!enabled) return
+    const root = document.documentElement
+    if (isPropertyForm) {
+      root.classList.add("property-form-page")
+    } else {
+      root.classList.remove("property-form-page")
+    }
+    return () => root.classList.remove("property-form-page")
+  }, [isPropertyForm])
+
+  useEffect(() => {
+    if (!isPropertyForm) return
+
+    const onFormTouchStart = (event: TouchEvent) => {
+      const target = event.target instanceof Element ? event.target : null
+      if (!target?.closest(".property-submission-form")) {
+        formGestureStart.current = null
+        return
+      }
+      const touch = event.touches[0]
+      formGestureStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null
+    }
+
+    const onFormTouchMove = (event: TouchEvent) => {
+      const start = formGestureStart.current
+      const target = event.target instanceof Element ? event.target : null
+      const form = target?.closest(".property-submission-form")
+      const touch = event.touches[0]
+      if (!start || !form || !touch) return
+
+      const deltaY = touch.clientY - start.y
+      const deltaX = touch.clientX - start.x
+      if (deltaY <= 0 || Math.abs(deltaY) <= Math.abs(deltaX) || window.scrollY > 0) return
+
+      let parent: Element | null = target
+      while (parent && parent !== form.parentElement) {
+        if (parent.scrollHeight > parent.clientHeight && parent.scrollTop > 0) return
+        if (parent === form) break
+        parent = parent.parentElement
+      }
+
+      if (event.cancelable) event.preventDefault()
+    }
+
+    const onFormTouchEnd = () => {
+      formGestureStart.current = null
+    }
+
+    document.addEventListener("touchstart", onFormTouchStart, { capture: true, passive: true })
+    document.addEventListener("touchmove", onFormTouchMove, { capture: true, passive: false })
+    document.addEventListener("touchend", onFormTouchEnd, { capture: true, passive: true })
+    document.addEventListener("touchcancel", onFormTouchEnd, { capture: true, passive: true })
+    return () => {
+      document.removeEventListener("touchstart", onFormTouchStart, true)
+      document.removeEventListener("touchmove", onFormTouchMove, true)
+      document.removeEventListener("touchend", onFormTouchEnd, true)
+      document.removeEventListener("touchcancel", onFormTouchEnd, true)
+    }
+  }, [isPropertyForm])
+
+  useEffect(() => {
+    if (!enabled || isPropertyForm) return
 
     const onTouchStart = (e: TouchEvent) => {
       // Only begin tracking when the page is scrolled to the very top.
@@ -77,9 +141,9 @@ export default function PullToRefresh() {
       document.removeEventListener("touchmove", onTouchMove)
       document.removeEventListener("touchend", onTouchEnd)
     }
-  }, [enabled, pull, refreshing])
+  }, [enabled, isPropertyForm, pull, refreshing])
 
-  if (!enabled) return null
+  if (!enabled || isPropertyForm) return null
 
   const progress = Math.min(1, pull / THRESHOLD)
   const visible = pull > 0 || refreshing
