@@ -1,8 +1,6 @@
 import Link from "next/link"
 import {
   ArrowRight,
-  Building2,
-  Factory,
   House,
   Landmark,
   Trees,
@@ -13,19 +11,20 @@ import {
   Search,
   SlidersHorizontal,
   Sprout,
-  Wheat,
 } from "lucide-react"
+import type { ComponentType, SVGProps } from "react"
 import type { LandType } from "@/lib/models"
+import { AgriculturalIcon, FarmhouseIcon, ResidentialIcon, CommercialIcon, IndustrialIcon } from "@/components/icons/property-category-icons"
 import MedianPopularLocations from "@/components/mobile/median-popular-locations"
 import MedianPromoCarousel from "@/components/mobile/median-promo-carousel"
 import MedianPropertyFeed from "@/components/mobile/median-property-feed"
 
-const categories: Array<{ name: string; value: LandType; icon: typeof Wheat }> = [
-  { name: "Agricultural", value: "agricultural", icon: Wheat },
-  { name: "Farmhouse", value: "farmland", icon: Sprout },
-  { name: "Residential", value: "residential_plot", icon: House },
-  { name: "Commercial", value: "commercial_plot", icon: Building2 },
-  { name: "Industrial", value: "industrial", icon: Factory },
+const categories: Array<{ name: string; value: LandType; icon: ComponentType<SVGProps<SVGSVGElement>> }> = [
+  { name: "Agricultural", value: "agricultural", icon: AgriculturalIcon },
+  { name: "Farmhouse", value: "farmland", icon: FarmhouseIcon },
+  { name: "Residential", value: "residential_plot", icon: ResidentialIcon },
+  { name: "Commercial", value: "commercial_plot", icon: CommercialIcon },
+  { name: "Industrial", value: "industrial", icon: IndustrialIcon },
   { name: "Vacant Land", value: "vacant", icon: Trees },
   { name: "Abadi Land", value: "abadi_land", icon: Landmark },
 ]
@@ -107,7 +106,7 @@ export default function MedianHomePage({ activeCategory }: { activeCategory: Lan
                 className="group flex w-[86px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-xl py-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className={`flex size-12 items-center justify-center rounded-[16px] border transition-all group-active:scale-95 ${selected ? "l2l-category-icon-active border-transparent text-white" : "l2l-category-icon border-[#e5eee4] text-primary group-hover:bg-primary/10"}`}>
-                  <Icon className="size-6" strokeWidth={1.9} aria-hidden="true" />
+                  <Icon {...(value === "vacant" || value === "abadi_land" ? { className: "size-6", strokeWidth: 1.9 } : {})} aria-hidden="true" />
                 </span>
                 <span className={`min-h-4 whitespace-nowrap text-[12px] font-semibold leading-tight ${selected ? "text-primary" : "text-muted-foreground"}`}>
                   {name}
