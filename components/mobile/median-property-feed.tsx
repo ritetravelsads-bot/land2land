@@ -310,7 +310,7 @@ export default function MedianPropertyFeed({
           href={href}
           className="flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          See All
+          View All
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>

@@ -135,6 +135,13 @@ html {
   }
 }
 
+html.property-form-page,
+html.property-form-page body,
+.property-submission-form {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* 2. Reduce rendering complexity on mobile */
 @media (max-width: 767px) {
   /* Simplify animations on mobile for better performance */

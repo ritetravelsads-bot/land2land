@@ -2,6 +2,7 @@ import { ObjectId, type Db } from "mongodb"
 import { runAgentTransaction } from "@/lib/agent-subscriptions"
 import { ensureRewardIndexes } from "@/lib/reward-system"
 import { getDatabase } from "@/lib/mongodb"
+import { createUserNotification } from "@/lib/notifications"
 
 export const AUTOMATIC_REWARD_TASKS = [
   { task_key: "profile_complete", title: "Complete Your Profile", description: "Add your name and mobile number to your account profile.", category: "Profile", trigger: "profile_saved", points: 500, roles: ["associate"], verification_rule: "profile_complete", active: true },
@@ -56,7 +57,7 @@ export async function creditAutomaticRewardsForEvent(userId: ObjectId, event: st
 export async function creditAutomaticReward(userId: ObjectId, taskKey: string, sourceEvent: string) {
   const db = await getDatabase()
   await ensureRewardIndexes(db)
-  return runAgentTransaction(async (db, session) => {
+  const result = await runAgentTransaction(async (db, session) => {
     const task = await db.collection("automatic_reward_tasks").findOne({ task_key: taskKey }, { session })
     const user = await db.collection("users").findOne({ _id: userId }, { session })
     if (!task || task.active !== true || !user || user.user_type !== "associate" || !Array.isArray(task.roles) || !task.roles.includes("associate")) return { credited: false, reason: "not_eligible" as const }
@@ -78,6 +79,23 @@ export async function creditAutomaticReward(userId: ObjectId, taskKey: string, s
     await db.collection("agent_reward_accounts").updateOne({ agent_id: userId }, { $set: { updated_at: now } }, { session })
     return { credited: true, points, available_points: before + points, task_title: task.title }
   })
+
+  const alreadyCredited = "reason" in result && result.reason === "already_credited"
+  if (result.credited || alreadyCredited) {
+    try {
+      const points = "points" in result ? Number(result.points) : 0
+      await createUserNotification(db, userId.toHexString(), {
+        eventId: `${taskKey}:${userId.toHexString()}`,
+        type: "reward_credited",
+        title: "Reward points earned",
+        description: `${points} points were credited for completing ${taskKey.replace(/_/g, " ")}.`,
+        href: "/associate/rewards",
+      })
+    } catch (notificationError) {
+      console.error("[v0] Could not create reward notification:", notificationError)
+    }
+  }
+  return result
 }
 
 export async function getAutomaticRewardTasks(db: Db, user: any) {

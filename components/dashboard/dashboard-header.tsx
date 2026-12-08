@@ -11,7 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Bell, ChevronDown, Home, LogOut, Settings, User } from "lucide-react"
+import { ChevronDown, Home, LogOut, Settings, User } from "lucide-react"
+import MedianNotificationCenter from "@/components/mobile/median-notification-center"
 
 interface DashboardHeaderProps {
   userName?: string
@@ -118,11 +119,7 @@ export default function DashboardHeader({ userName, userRole }: DashboardHeaderP
             </Link>
           </Button>
 
-          {/* Notifications */}
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-4 w-4" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-          </Button>
+          <MedianNotificationCenter />
 
           {/* User Menu */}
           <DropdownMenu>

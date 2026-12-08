@@ -1,7 +1,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Bell, ChevronDown, UserRound } from "lucide-react"
+import { ChevronDown, UserRound } from "lucide-react"
+import MedianNotificationCenter from "@/components/mobile/median-notification-center"
 
 export default function MedianAppHeader() {
   return (
@@ -40,24 +41,7 @@ export default function MedianAppHeader() {
 
           {/* Header actions */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {/* Messages / Notifications */}
-            <Link
-              href="/buyer/messages"
-              aria-label="Messages and notifications"
-              className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[#e8eee5] bg-white text-[#26352b] shadow-[0_3px_12px_-8px_rgba(20,50,20,0.35)] transition-all duration-200 hover:border-primary/30 hover:bg-[#f4f8f1] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Bell
-                className="size-[19px] sm:size-5"
-                strokeWidth={1.9}
-                aria-hidden="true"
-              />
-
-              {/* Notification indicator */}
-              <span
-                className="absolute right-[9px] top-[9px] size-[7px] rounded-full border-[1.5px] border-white bg-[#16a34a]"
-                aria-hidden="true"
-              />
-            </Link>
+            <MedianNotificationCenter />
 
             {/* Profile */}
             <Link

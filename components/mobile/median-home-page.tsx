@@ -278,15 +278,15 @@ export default function MedianHomePage() {
       </section>
 
       {/* ==================================================
-          FEATURED PROPERTIES
+          LATEST PROPERTIES
       ================================================== */}
       <section className="mt-1">
         <MedianPropertyFeed
-          title="Featured Properties"
-          description="Explore featured land listings."
-          href="/properties?featured=true"
-          endpoint="/api/properties?limit=4&sort=featured&featured=true"
-          emptyMessage="No featured listings are available right now. Browse all land to see current inventory."
+          title="Latest Properties"
+          description="Recently added land listings."
+          href="/properties?sort=newest"
+          endpoint="/api/properties?limit=4&sort=newest"
+          emptyMessage="No public listings are available right now. Browse all land to check again later."
           layout="grid"
         />
       </section>

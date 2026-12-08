@@ -11,6 +11,7 @@ import {
 import type { LeadSource } from "@/lib/models"
 import { verifyVerificationToken } from "@/lib/otp"
 import { createSessionToken } from "@/lib/session-token"
+import { createUserNotification, notifyRoleUsers } from "@/lib/notifications"
 
 const COMPANY_EMAIL = process.env.SMTP_USER || "land2land.comfobirth@gmail.com"
 
@@ -197,12 +198,33 @@ export async function POST(req: NextRequest) {
           _id: new ObjectId(property_id) 
         })
         if (property && property.associate) {
-          propertyOwnerId = property.associate
-          propertyOwnerType = "associate"
+          propertyOwnerId = String(property.associate)
+          const ownerId = ObjectId.isValid(propertyOwnerId) ? new ObjectId(propertyOwnerId) : null
+          const owner = ownerId
+            ? await db.collection("users").findOne({ _id: ownerId }, { projection: { user_type: 1 } })
+            : null
+          propertyOwnerType = owner?.user_type === "associate" ? "associate" : "admin"
         }
       } catch {
         // Invalid property ID, continue without owner info
       }
+    }
+
+    try {
+      const event = {
+        eventId: result.insertedId.toString(),
+        type: "enquiry_received" as const,
+        title: "New property enquiry",
+        description: `${name} asked about ${property_name || "a property listing"}.`,
+        href: propertyOwnerType === "associate" ? "/associate/leads" : "/admin/leads",
+      }
+      if (propertyOwnerId) {
+        await createUserNotification(db, String(propertyOwnerId), event)
+      } else {
+        await notifyRoleUsers(db, "admin", event)
+      }
+    } catch (notificationError) {
+      console.error("[v0] Could not create enquiry notification:", notificationError)
     }
 
     // Create a lead record for tracking

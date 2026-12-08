@@ -22,7 +22,7 @@ interface Option {
   [key: string]: any
 }
 
-export default function PropertyFormStep1({ formData, onChange }: any) {
+export default function PropertyFormStep1({ formData, onChange, errors = {} }: any) {
   const [developers, setDevelopers] = useState<Option[]>([])
   const [loadingDevelopers, setLoadingDevelopers] = useState(false)
   const [currentUser, setCurrentUser] = useState<{ username?: string; user_type?: string } | null>(null)
@@ -178,14 +178,21 @@ export default function PropertyFormStep1({ formData, onChange }: any) {
       <div>
         <label className="text-xs font-medium text-muted-foreground block mb-1.5">Listing Title *</label>
         <input
+          id="property-name"
           type="text"
-          value={formData.property_name}
+          value={formData.property_name || ""}
           onChange={(e) => handlePropertyNameChange(e.target.value)}
           placeholder="e.g., 2 Acre Agricultural Land near NH-48, Alwar"
           required
-          className="w-full px-3 py-2 text-sm border border-border rounded-md bg-input focus:outline-none focus:ring-1 focus:ring-ring"
+          aria-invalid={Boolean(errors.property_name)}
+          aria-describedby={errors.property_name ? "property-name-error" : undefined}
+          className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring ${errors.property_name ? "border-destructive" : "border-border"} bg-input`}
         />
-        <p className="text-xs text-muted-foreground mt-1">Be clear and descriptive — buyers read this first</p>
+        {errors.property_name ? (
+          <p id="property-name-error" role="alert" className="mt-1 text-xs text-destructive">{errors.property_name}</p>
+        ) : (
+          <p className="mt-1 text-xs text-muted-foreground">Be clear and descriptive — buyers read this first</p>
+        )}
       </div>
 
       {/* URL Slug */}

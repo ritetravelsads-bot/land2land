@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { ObjectId } from "mongodb"
+import { notifyRoleUsers } from "@/lib/notifications"
 
 // GET — list all message threads for the authenticated buyer
 export async function GET(request: NextRequest) {
@@ -72,6 +73,17 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await db.collection("buyer_messages").insertOne(thread)
+    try {
+      await notifyRoleUsers(db, "admin", {
+        eventId: result.insertedId.toString(),
+        type: "buyer_message_received",
+        title: "New buyer message",
+        description: property_name ? `A buyer asked about ${property_name}.` : "A buyer started a new conversation.",
+        href: "/admin/buyer-messages",
+      })
+    } catch (notificationError) {
+      console.error("[v0] Could not create buyer message notification:", notificationError)
+    }
 
     return NextResponse.json(
       { _id: result.insertedId.toString(), ...thread },

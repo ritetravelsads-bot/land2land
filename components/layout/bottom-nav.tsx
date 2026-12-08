@@ -1,22 +1,38 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import type { LucideIcon } from "lucide-react"
 import {
   Search,
   Heart,
   Plus,
   Home,
   User,
+  Menu,
+  X,
+  MessageSquare,
+  LayoutDashboard,
+  List,
+  Users,
+  Star,
+  CircleHelp,
+  LogIn,
 } from "lucide-react"
 
 interface CurrentUser {
   id: string
   email: string
   username: string
-  user_type: "customer" | "associate" | "admin"
+  user_type: "customer" | "associate" | "admin" | "builder"
+}
+
+interface MoreLink {
+  label: string
+  href: string
+  icon: LucideIcon
 }
 
 export default function BottomNav() {
@@ -26,6 +42,24 @@ export default function BottomNav() {
     useState<CurrentUser | null>(null)
 
   const [isBuilder, setIsBuilder] = useState(false)
+  const [isMoreOpen, setIsMoreOpen] = useState(false)
+  const navRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!isMoreOpen) return
+    const dismissOutside = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setIsMoreOpen(false)
+    }
+    const dismissEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMoreOpen(false)
+    }
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissEscape)
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside)
+      document.removeEventListener("keydown", dismissEscape)
+    }
+  }, [isMoreOpen])
 
   // Check authentication without blocking the navigation.
   useEffect(() => {
@@ -47,7 +81,8 @@ export default function BottomNav() {
 
             setIsBuilder(
               data.user.user_type === "associate" ||
-              data.user.user_type === "admin"
+              data.user.user_type === "admin" ||
+              data.user.user_type === "builder"
             )
           }
         }
@@ -81,6 +116,40 @@ export default function BottomNav() {
   const isActive = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`)
 
+  const moreLinks: MoreLink[] = !currentUser
+    ? [
+        { label: "Sign in", href: "/auth/login", icon: LogIn },
+        { label: "Services", href: "/services", icon: CircleHelp },
+      ]
+    : currentUser.user_type === "admin"
+      ? [
+          { label: "Admin dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+          { label: "Review listings", href: "/admin/properties/review", icon: List },
+          { label: "Buyer messages", href: "/admin/buyer-messages", icon: MessageSquare },
+          { label: "Manage users", href: "/admin/users", icon: Users },
+        ]
+      : currentUser.user_type === "associate"
+        ? [
+            { label: "Associate dashboard", href: "/associate/dashboard", icon: LayoutDashboard },
+            { label: "My listings", href: "/associate/properties", icon: List },
+            { label: "Tasks & points", href: "/associate/rewards", icon: Star },
+            { label: "Profile", href: "/associate/profile", icon: User },
+          ]
+        : currentUser.user_type === "builder"
+          ? [
+              { label: "Builder dashboard", href: "/builder", icon: LayoutDashboard },
+              { label: "Listings", href: "/builder/properties", icon: List },
+              { label: "Leads", href: "/builder/leads", icon: Users },
+              { label: "Profile", href: "/builder/profile", icon: User },
+            ]
+          : [
+              { label: "My dashboard", href: "/buyer", icon: LayoutDashboard },
+              { label: "Messages", href: "/buyer/messages", icon: MessageSquare },
+              { label: "Profile", href: "/buyer/profile", icon: User },
+            ]
+
+  const isMoreActive = moreLinks.some((item) => isActive(item.href))
+
   // Hide public bottom navigation inside role dashboards.
   if (
     pathname?.includes("/buyer") ||
@@ -92,24 +161,14 @@ export default function BottomNav() {
     return null
   }
 
-  const dashboardLink = isBuilder ? "/builder" : "/buyer"
-
   const addPropertyLink = isBuilder
     ? "/associate/properties/new"
     : "/auth/login?redirect=/associate/properties/new"
 
-  const profileLink = currentUser
-    ? dashboardLink
-    : "/auth/login"
 
   const isHomeActive = pathname === "/"
   const isExploreActive = isActive("/properties")
   const isSavedActive = isActive("/favorites")
-
-  const isProfileActive =
-    isActive("/buyer") ||
-    isActive("/builder") ||
-    isActive("/auth")
 
   return (
     <>
@@ -125,6 +184,7 @@ export default function BottomNav() {
 
       {/* Floating Bottom Navigation */}
       <nav
+        ref={navRef}
         aria-label="Bottom navigation"
         className="l2l-bottom-nav fixed inset-x-0 z-50 px-2 md:hidden"
         style={{
@@ -293,41 +353,81 @@ export default function BottomNav() {
               )}
             </Link>
 
-            {/* PROFILE */}
-            <Link
-              href={profileLink}
-              aria-label="Profile"
-              aria-current={isProfileActive ? "page" : undefined}
+            {/* MORE */}
+            <button
+              type="button"
+              aria-label="More options"
+              aria-expanded={isMoreOpen}
+              aria-controls="bottom-nav-more-menu"
+              aria-haspopup="menu"
+              onClick={() => setIsMoreOpen((open) => !open)}
               className={`
                 relative flex h-full min-w-0 w-full
                 flex-col items-center justify-center
                 gap-1 rounded-2xl pt-1
                 transition-colors
                 ${
-                  isProfileActive
+                  isMoreActive || isMoreOpen
                     ? "text-[#086b29]"
                     : "text-[#626970] hover:text-[#086b29]"
                 }
               `}
             >
-              <User
-                className="size-[23px] shrink-0"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+              {isMoreOpen ? (
+                <X className="size-[23px] shrink-0" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Menu className="size-[23px] shrink-0" strokeWidth={2} aria-hidden="true" />
+              )}
 
               <span
                 className={`text-[11px] leading-none ${
-                  isProfileActive ? "font-bold" : "font-medium"
+                  isMoreActive || isMoreOpen ? "font-bold" : "font-medium"
                 }`}
               >
-                Profile
+                More
               </span>
 
-              {isProfileActive && (
+              {isMoreActive && (
                 <span className="absolute bottom-[-1px] h-[4px] w-[48px] max-w-[80%] rounded-full bg-[#07852c]" />
               )}
-            </Link>
+            </button>
+
+            {isMoreOpen && (
+              <div
+                id="bottom-nav-more-menu"
+                role="menu"
+                aria-label="Additional navigation"
+                className="
+                  absolute bottom-full right-0 mb-3 w-56
+                  overflow-hidden rounded-2xl border border-white/80
+                  bg-white/95 py-2 shadow-[0_8px_35px_rgba(20,35,20,0.18)]
+                  backdrop-blur-xl
+                "
+                style={{ maxWidth: "calc(100vw - 2rem)", right: "max(8px, env(safe-area-inset-right, 0px))" }}
+              >
+                {moreLinks.map(({ label, href, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    role="menuitem"
+                    href={href}
+                    onClick={() => setIsMoreOpen(false)}
+                    aria-current={isActive(href) ? "page" : undefined}
+                    className={`
+                      flex items-center gap-3 px-4 py-3 text-sm
+                      transition-colors hover:bg-[#eef7ef]
+                      ${
+                        isActive(href)
+                          ? "font-bold text-[#086b29]"
+                          : "font-medium text-[#262b30]"
+                      }
+                    `}
+                  >
+                    <Icon className="size-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
 
           </div>
         </div>
