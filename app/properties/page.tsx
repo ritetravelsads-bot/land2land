@@ -171,7 +171,7 @@ function PropertiesContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [showAdvanced, setShowAdvanced] = useState(searchParams.get("showFilters") === "true")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
 
   const [filters, setFilters] = useState({

@@ -104,11 +104,11 @@ export default function MedianNotificationCenter() {
         aria-expanded={open}
         aria-controls="median-notification-panel"
         onClick={() => setOpen((value) => !value)}
-        className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[#e8eee5] bg-white text-[#26352b] shadow-[0_3px_12px_-8px_rgba(20,50,20,0.35)] transition-colors hover:bg-[#f4f8f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
+        className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e8eee5] bg-white text-[#26352b] shadow-[0_3px_12px_-8px_rgba(20,50,20,0.35)] transition-colors hover:bg-[#f4f8f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
       >
-        <Bell className="size-5" strokeWidth={1.9} aria-hidden="true" />
+        <Bell className="size-[18px]" strokeWidth={1.9} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground">
+          <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -119,7 +119,7 @@ export default function MedianNotificationCenter() {
           id="median-notification-panel"
           aria-label="Notifications"
           className="fixed right-3 z-[60] flex max-h-[70dvh] w-[22rem] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl sm:right-6"
-          style={{ top: "calc(72px + env(safe-area-inset-top, 0px) + 8px)", right: "max(12px, env(safe-area-inset-right, 0px))", maxWidth: "calc(100vw - 1.5rem)", maxHeight: "min(70dvh, 34rem)" }}
+          style={{ top: "calc(52px + env(safe-area-inset-top, 0px) + 8px)", right: "max(12px, env(safe-area-inset-right, 0px))", maxWidth: "calc(100vw - 1.5rem)", maxHeight: "min(70dvh, 34rem)" }}
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="min-w-0">

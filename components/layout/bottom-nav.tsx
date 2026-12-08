@@ -11,8 +11,7 @@ import {
   Plus,
   Home,
   User,
-  Menu,
-  X,
+  UserRound,
   MessageSquare,
   LayoutDashboard,
   List,
@@ -175,10 +174,10 @@ export default function BottomNav() {
       {/* Reserve space below page content for the fixed navigation. */}
       <div
         aria-hidden="true"
-        className="h-[88px] md:hidden"
+        className="h-[76px] md:hidden"
         style={{
           height:
-            "calc(88px + env(safe-area-inset-bottom, 0px))",
+            "calc(76px + env(safe-area-inset-bottom, 0px))",
         }}
       />
 
@@ -198,7 +197,7 @@ export default function BottomNav() {
           <div
             className="
               l2l-bottom-nav-pill
-              relative grid h-[76px] w-full
+              relative grid h-[64px] w-full
               grid-cols-5 items-center
               rounded-[28px]
               border border-white/80
@@ -356,7 +355,7 @@ export default function BottomNav() {
             {/* MORE */}
             <button
               type="button"
-              aria-label="More options"
+              aria-label="Open profile menu"
               aria-expanded={isMoreOpen}
               aria-controls="bottom-nav-more-menu"
               aria-haspopup="menu"
@@ -373,18 +372,14 @@ export default function BottomNav() {
                 }
               `}
             >
-              {isMoreOpen ? (
-                <X className="size-[23px] shrink-0" strokeWidth={2} aria-hidden="true" />
-              ) : (
-                <Menu className="size-[23px] shrink-0" strokeWidth={2} aria-hidden="true" />
-              )}
+              <UserRound className="size-[23px] shrink-0" strokeWidth={2} aria-hidden="true" />
 
               <span
                 className={`text-[11px] leading-none ${
                   isMoreActive || isMoreOpen ? "font-bold" : "font-medium"
                 }`}
               >
-                More
+                Profile
               </span>
 
               {isMoreActive && (

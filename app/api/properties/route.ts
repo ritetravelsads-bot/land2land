@@ -257,6 +257,66 @@ export async function GET(req: NextRequest) {
       query.$and = andConditions
     }
 
+    if (searchParams.get("groupBy") === "city") {
+      const requestedLocationLimit = Number.parseInt(searchParams.get("limit") || "8", 10)
+      const locationLimit = Number.isFinite(requestedLocationLimit)
+        ? Math.min(12, Math.max(1, requestedLocationLimit))
+        : 8
+      const locations = await db.collection("listings").aggregate<{
+        city: string
+        state: string
+        count: number
+        image?: string
+      }>([
+        { $match: query },
+        { $match: { city: { $type: "string" } } },
+        { $sort: { created_at: -1, _id: -1 } },
+        {
+          $group: {
+            _id: {
+              city: { $trim: { input: "$city" } },
+              state: {
+                $trim: {
+                  input: {
+                    $convert: {
+                      input: "$state",
+                      to: "string",
+                      onError: "",
+                      onNull: "",
+                    },
+                  },
+                },
+              },
+            },
+            count: { $sum: 1 },
+            image: {
+              $first: {
+                $cond: [
+                  { $ne: [{ $ifNull: ["$main_thumbnail", ""] }, ""] },
+                  "$main_thumbnail",
+                  { $arrayElemAt: [{ $ifNull: ["$images", []] }, 0] },
+                ],
+              },
+            },
+          },
+        },
+        { $match: { "_id.city": { $ne: "" } } },
+        { $sort: { count: -1, "_id.city": 1, "_id.state": 1 } },
+        { $limit: locationLimit },
+        {
+          $project: {
+            _id: 0,
+            city: "$_id.city",
+            state: "$_id.state",
+            count: 1,
+            image: 1,
+          },
+        },
+      ]).toArray()
+
+      return NextResponse.json({ locations })
+    }
+
     // Sorting - always include _id as secondary sort to ensure consistent pagination
     const sortBy = searchParams.get("sort") || "featured"
     let sortOption: any = { is_featured: -1, created_at: -1, _id: -1 }

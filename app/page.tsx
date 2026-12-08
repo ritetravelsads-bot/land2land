@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 import MedianHomePage from "@/components/mobile/median-home-page"
 import BannerImage from "@/components/sections/banner-image"
 import { isMedianUserAgent } from "@/lib/median-server"
+import { LAND_TYPES, type LandType } from "@/lib/models"
 
 // Lazy load AdvancedSearch but keep it visible above fold with SSR
 const AdvancedSearch = dynamic(() => import("@/components/sections/advanced-search"), {
@@ -171,9 +172,20 @@ function WebsiteHome() {
   )
 }
 
-export default async function Home() {
-  const userAgent = (await headers()).get("user-agent")
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const [userAgent, params] = await Promise.all([
+    headers().then((requestHeaders) => requestHeaders.get("user-agent")),
+    searchParams,
+  ])
   const isMedianApp = isMedianUserAgent(userAgent)
+  const requestedType = Array.isArray(params.property_type) ? params.property_type[0] : params.property_type
+  const activeCategory = LAND_TYPES.find((type) => type === requestedType) as LandType | undefined
 
-  return isMedianApp ? <MedianHomePage /> : <WebsiteHome />
+  return isMedianApp
+    ? <MedianHomePage activeCategory={activeCategory ?? null} />
+    : <WebsiteHome />
 }
