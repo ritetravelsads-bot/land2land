@@ -2,13 +2,12 @@
 
 import type React from "react"
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
+import { WelcomeBenefitDialog } from "@/components/associate/welcome-benefit-dialog"
 
 export default function AssociateRegisterForm() {
-  const router = useRouter()
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -19,6 +18,8 @@ export default function AssociateRegisterForm() {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [welcomeOpen, setWelcomeOpen] = useState(false)
+  const [welcomeAmount, setWelcomeAmount] = useState(5)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -50,19 +51,24 @@ export default function AssociateRegisterForm() {
           email: formData.email,
           password: formData.password,
           phone_number: formData.phone_number,
+          company_name: formData.company_name,
           user_type: "associate",
         }),
       })
 
+      const data = await response.json()
       if (!response.ok) {
-        const data = await response.json()
         throw new Error(data.error || "Registration failed")
       }
 
       toast.success("Welcome to Land2Land!", {
         description: "Your associate account has been created successfully.",
       })
-      router.push("/associate/login?success=registered")
+      const amount = Number(data.welcome_benefit?.credit_quantity)
+      if (data.welcome_benefit?.enabled !== false && Number.isSafeInteger(amount) && amount > 0) {
+        setWelcomeAmount(amount)
+        setWelcomeOpen(true)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred")
       toast.error("Registration failed", {
@@ -175,6 +181,7 @@ export default function AssociateRegisterForm() {
       <Button type="submit" disabled={loading} className="w-full h-8 text-xs">
         {loading ? "Creating account..." : "Create Associate Account"}
       </Button>
+      <WelcomeBenefitDialog open={welcomeOpen} onOpenChange={setWelcomeOpen} />
     </form>
   )
 }

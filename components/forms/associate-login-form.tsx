@@ -43,7 +43,9 @@ export default function AssociateLoginForm() {
 
       // Hard navigation so the browser sends the new auth cookie on a fresh request,
       // bypassing any stale Next.js RSC cache that could resolve to the wrong dashboard.
-      window.location.href = "/associate/dashboard"
+      const requestedPath = new URLSearchParams(window.location.search).get("next")
+      const nextPath = requestedPath === "/associate/profile" ? requestedPath : "/associate/dashboard"
+      window.location.href = nextPath
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred")
     } finally {

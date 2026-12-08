@@ -19,11 +19,18 @@ interface Plan {
   plan_code: string
   name: string
   description?: string
-  billing_cycle: "free" | "monthly" | "yearly" | "custom" | null
+  billing_cycle: "free" | "monthly" | "quarterly" | "half_yearly" | "yearly" | "custom" | null
   price_amount: number | null
   currency: string
   duration_days: number | null
   publishing_limit: number | null
+  unlimited_listings?: boolean
+  promotion_boost_count?: number
+  promotion_duration_days?: number
+  social_post_count?: number
+  social_story_count?: number
+  max_concurrent_promotions?: number | null
+  terms?: string
   benefits: string[]
   status: "active" | "inactive"
   display_order: number
@@ -34,7 +41,7 @@ interface Plan {
 
 interface PlanResponse { plans: Plan[] }
 
-const PLAN_CODES = ["free", "basic", "standard", "premium", "business"] as const
+const PLAN_CODES = ["free", "starter", "growth", "pro", "business", "premium", "enterprise"] as const
 
 const fetcher = async (url: string) => {
   const response = await fetch(url, { cache: "no-store" })
@@ -44,13 +51,20 @@ const fetcher = async (url: string) => {
 }
 
 const blankForm = () => ({
-  plan_code: "basic",
-  name: "Basic",
+  plan_code: "starter",
+  name: "Starter",
   description: "",
   billing_cycle: "monthly",
   price_amount: "",
   duration_days: "",
   publishing_limit: "",
+  unlimited_listings: false,
+  promotion_boost_count: "0",
+  promotion_duration_days: "0",
+  social_post_count: "0",
+  social_story_count: "0",
+  max_concurrent_promotions: "",
+  terms: "",
   benefits: "",
   status: "inactive",
   display_order: "1",
@@ -65,6 +79,15 @@ function formatPrice(plan: Plan) {
   if (plan.billing_cycle === "free") return "Free"
   if (plan.price_amount == null) return "Price not configured"
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: plan.currency || "INR", maximumFractionDigits: 0 }).format(plan.price_amount)
+}
+
+function formatBillingCycle(cycle: Plan["billing_cycle"]) {
+  if (cycle === "monthly") return "1 month"
+  if (cycle === "quarterly") return "3 months"
+  if (cycle === "half_yearly") return "6 months"
+  if (cycle === "yearly") return "12 months"
+  if (cycle === "free") return "No expiry"
+  return "Custom duration"
 }
 
 export default function SubscriptionPlanManagementPage() {
@@ -99,6 +122,13 @@ export default function SubscriptionPlanManagementPage() {
       price_amount: plan.price_amount == null ? "" : String(plan.price_amount),
       duration_days: plan.duration_days == null ? "" : String(plan.duration_days),
       publishing_limit: plan.publishing_limit == null ? "" : String(plan.publishing_limit),
+      unlimited_listings: plan.unlimited_listings === true,
+      promotion_boost_count: String(plan.promotion_boost_count ?? 0),
+      promotion_duration_days: String(plan.promotion_duration_days ?? 0),
+      social_post_count: String(plan.social_post_count ?? 0),
+      social_story_count: String(plan.social_story_count ?? 0),
+      max_concurrent_promotions: plan.max_concurrent_promotions == null ? "" : String(plan.max_concurrent_promotions),
+      terms: plan.terms || "",
       benefits: (plan.benefits || []).join("\n"),
       status: plan.status,
       display_order: String(plan.display_order ?? 0),
@@ -136,7 +166,12 @@ export default function SubscriptionPlanManagementPage() {
         ...form,
         price_amount: form.plan_code === "free" ? 0 : form.price_amount === "" ? null : Number(form.price_amount),
         duration_days: form.duration_days === "" ? null : Number(form.duration_days),
-        publishing_limit: form.plan_code === "free" || form.publishing_limit === "" ? null : Number(form.publishing_limit),
+        publishing_limit: form.plan_code === "free" || form.unlimited_listings || form.publishing_limit === "" ? null : Number(form.publishing_limit),
+        promotion_boost_count: Number(form.promotion_boost_count),
+        promotion_duration_days: Number(form.promotion_duration_days),
+        social_post_count: Number(form.social_post_count),
+        social_story_count: Number(form.social_story_count),
+        max_concurrent_promotions: form.max_concurrent_promotions === "" ? null : Number(form.max_concurrent_promotions),
         display_order: Number(form.display_order),
         benefits: form.benefits.split("\n").map((benefit) => benefit.trim()).filter(Boolean),
       }
@@ -209,8 +244,8 @@ export default function SubscriptionPlanManagementPage() {
                   {plan.billing_cycle && !["free", "custom"].includes(plan.billing_cycle) && <span className="text-sm font-normal text-muted-foreground">/ {plan.billing_cycle}</span>}
                 </div>
                 <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-3 text-sm">
-                  <div><p className="text-xs text-muted-foreground">Publish limit</p><p className="mt-1 font-semibold">{plan.publishing_limit ?? (plan.plan_code === "free" ? "Per-agent" : "Not set")}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Validity</p><p className="mt-1 font-semibold">{plan.billing_cycle === "free" ? "No expiry" : plan.billing_cycle === "custom" ? `${plan.duration_days ?? "Not set"} days` : plan.billing_cycle || "Not set"}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Publish limit</p><p className="mt-1 font-semibold">{plan.unlimited_listings ? "Unlimited" : plan.publishing_limit ?? (plan.plan_code === "free" ? "Per-agent" : "Not set")}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Validity</p><p className="mt-1 font-semibold">{plan.billing_cycle === "custom" ? `${plan.duration_days ?? "Not set"} days` : formatBillingCycle(plan.billing_cycle)}</p></div>
                 </div>
                 <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
                   {(plan.benefits || []).slice(0, 3).map((benefit) => <li key={benefit}>• {benefit}</li>)}
@@ -277,7 +312,7 @@ export default function SubscriptionPlanManagementPage() {
                   <Select value={form.billing_cycle} onValueChange={(value) => updateField("billing_cycle", value)} disabled={form.plan_code === "free"}>
                     <SelectTrigger id="billing-cycle"><SelectValue /></SelectTrigger>
                     <SelectContent><SelectGroup>
-                      {form.plan_code === "free" ? <SelectItem value="free">Free · no expiry</SelectItem> : <><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="yearly">Yearly</SelectItem><SelectItem value="custom">Custom duration</SelectItem></>}
+                      {form.plan_code === "free" ? <SelectItem value="free">Free · no expiry</SelectItem> : <><SelectItem value="monthly">1 month</SelectItem><SelectItem value="quarterly">3 months</SelectItem><SelectItem value="half_yearly">6 months</SelectItem><SelectItem value="yearly">12 months</SelectItem><SelectItem value="custom">Custom duration</SelectItem></>}
                     </SelectGroup></SelectContent>
                   </Select>
                 </Field>
@@ -291,9 +326,36 @@ export default function SubscriptionPlanManagementPage() {
                 </Field>}
                 <Field className="gap-1.5">
                   <FieldLabel htmlFor="plan-limit">Properties allowed</FieldLabel>
-                  <Input id="plan-limit" type="number" min="0" step="1" value={form.plan_code === "free" ? "" : form.publishing_limit} onChange={(event) => updateField("publishing_limit", event.target.value)} disabled={form.plan_code === "free"} placeholder={form.plan_code === "free" ? "Set per agent" : "Configure limit"} />
+                  <Input id="plan-limit" type="number" min="0" step="1" value={form.plan_code === "free" || form.unlimited_listings ? "" : form.publishing_limit} onChange={(event) => updateField("publishing_limit", event.target.value)} disabled={form.plan_code === "free" || form.unlimited_listings} placeholder={form.unlimited_listings ? "Unlimited" : form.plan_code === "free" ? "Set per agent" : "Configure limit"} />
                 </Field>
               </FieldGroup>
+              <FieldSet className="grid gap-3 sm:grid-cols-2">
+                <FieldLegend>Promotion and social entitlements</FieldLegend>
+                <Field orientation="horizontal" className="min-h-11 items-center gap-2 rounded-lg border border-border px-3 sm:col-span-2">
+                  <Checkbox id="plan-unlimited-listings" checked={form.unlimited_listings} onCheckedChange={(checked) => updateField("unlimited_listings", checked === true)} disabled={form.plan_code === "free"} />
+                  <FieldLabel htmlFor="plan-unlimited-listings">Unlimited listings during the plan term</FieldLabel>
+                </Field>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="plan-promotion-count">Homepage promotion boosts</FieldLabel>
+                  <Input id="plan-promotion-count" type="number" min="0" step="1" value={form.promotion_boost_count} onChange={(event) => updateField("promotion_boost_count", event.target.value)} />
+                </Field>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="plan-promotion-days">Days per promotion (max 7)</FieldLabel>
+                  <Input id="plan-promotion-days" type="number" min="0" max="7" step="1" value={form.promotion_duration_days} onChange={(event) => updateField("promotion_duration_days", event.target.value)} />
+                </Field>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="plan-social-posts">Social posts</FieldLabel>
+                  <Input id="plan-social-posts" type="number" min="0" step="1" value={form.social_post_count} onChange={(event) => updateField("social_post_count", event.target.value)} />
+                </Field>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="plan-social-stories">Social stories</FieldLabel>
+                  <Input id="plan-social-stories" type="number" min="0" step="1" value={form.social_story_count} onChange={(event) => updateField("social_story_count", event.target.value)} />
+                </Field>
+                <Field className="gap-1.5 sm:col-span-2">
+                  <FieldLabel htmlFor="plan-promotion-concurrency">Maximum simultaneous promotions (blank = no tier cap)</FieldLabel>
+                  <Input id="plan-promotion-concurrency" type="number" min="1" step="1" value={form.max_concurrent_promotions} onChange={(event) => updateField("max_concurrent_promotions", event.target.value)} />
+                </Field>
+              </FieldSet>
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="plan-benefits">Benefits (one per line)</FieldLabel>
                 <Textarea id="plan-benefits" value={form.benefits} onChange={(event) => updateField("benefits", event.target.value)} rows={4} placeholder="Priority listing review\nDedicated support" />
