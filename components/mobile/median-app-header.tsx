@@ -129,7 +129,7 @@ export default function MedianAppHeader() {
   return (
     <>
       <header
-        className="median-app-header fixed inset-x-0 top-0 z-50 border-b border-border bg-card/95 shadow-[0_3px_18px_-13px_rgba(30,50,30,0.3)] backdrop-blur-xl"
+        className="median-app-header fixed inset-x-0 top-0 z-50 border-b border-[#edf1ed] bg-white shadow-[0_3px_12px_rgba(20,40,25,0.05)] backdrop-blur-xl"
         style={{ height: "calc(52px + env(safe-area-inset-top, 0px))" }}
       >
         <nav
@@ -161,7 +161,7 @@ export default function MedianAppHeader() {
                 <button
                   type="button"
                   aria-label={authResolved ? `Profile menu for ${displayName}` : "Profile menu"}
-                  className="flex size-10 shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-1.5 text-foreground shadow-[0_3px_12px_-8px_rgba(20,50,20,0.3)] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-10 min-w-[66px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#e8eee8] bg-white px-1.5 text-foreground shadow-[0_3px_12px_rgba(20,40,25,0.07)] transition-colors hover:bg-[#f7faf6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-[11px] font-bold text-primary">
                     {currentUser?.profile_picture && !avatarFailed ? (

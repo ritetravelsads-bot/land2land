@@ -94,8 +94,8 @@ export const viewport: Viewport = {
   // Extend content under the notch / home indicator so safe-area insets apply
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#125007" },
-    { media: "(prefers-color-scheme: dark)", color: "#125007" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#ffffff" },
   ],
 }
 

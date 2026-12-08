@@ -3,15 +3,16 @@ import {
   ArrowRight,
   Building2,
   Factory,
-  FileCheck2,
-  Handshake,
-  Home,
+  House,
   Landmark,
-  Map,
+  Trees,
+  MapPinned,
+  HandCoins,
+  Scale,
+  Globe,
   Search,
   SlidersHorizontal,
   Sprout,
-  Store,
   Wheat,
 } from "lucide-react"
 import type { LandType } from "@/lib/models"
@@ -22,19 +23,19 @@ import MedianPropertyFeed from "@/components/mobile/median-property-feed"
 const categories: Array<{ name: string; value: LandType; icon: typeof Wheat }> = [
   { name: "Agricultural", value: "agricultural", icon: Wheat },
   { name: "Farmhouse", value: "farmland", icon: Sprout },
-  { name: "Residential", value: "residential_plot", icon: Home },
-  { name: "Commercial", value: "commercial_plot", icon: Store },
+  { name: "Residential", value: "residential_plot", icon: House },
+  { name: "Commercial", value: "commercial_plot", icon: Building2 },
   { name: "Industrial", value: "industrial", icon: Factory },
-  { name: "Vacant Land", value: "vacant", icon: Map },
+  { name: "Vacant Land", value: "vacant", icon: Trees },
   { name: "Abadi Land", value: "abadi_land", icon: Landmark },
 ]
 
 const landServices = [
-  { title: "Buy Land", description: "Explore current land listings.", href: "/properties", icon: Sprout },
-  { title: "Sell Land", description: "List a property for buyers.", href: "/sell", icon: Handshake },
-  { title: "Legal Help", description: "Review land records and documents.", href: "/services/legal", icon: FileCheck2 },
-  { title: "Home Loan", description: "Explore property financing options.", href: "/services/home-loans", icon: Home },
-  { title: "NRI Services", description: "Property support for NRIs.", href: "/services/nri", icon: Building2 },
+  { title: "Buy Land", description: "Explore current land listings.", href: "/properties", icon: MapPinned },
+  { title: "Sell Land", description: "List a property for buyers.", href: "/sell", icon: HandCoins },
+  { title: "Legal Help", description: "Review land records and documents.", href: "/services/legal", icon: Scale },
+  { title: "Home Loan", description: "Explore property financing options.", href: "/services/home-loans", icon: House },
+  { title: "NRI Services", description: "Property support for NRIs.", href: "/services/nri", icon: Globe },
 ]
 
 export default function MedianHomePage({ activeCategory }: { activeCategory: LandType | null }) {
@@ -68,7 +69,7 @@ export default function MedianHomePage({ activeCategory }: { activeCategory: Lan
           action="/properties"
           method="get"
           role="search"
-          className="mt-3 flex h-[44px] w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-card p-1 shadow-sm transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/15"
+          className="mt-3 flex h-[46px] w-full min-w-0 items-center gap-1.5 rounded-full border border-[#e8eee8] bg-white p-1 shadow-[0_4px_14px_rgba(25,55,30,0.07)] transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/15"
         >
           <Search className="ml-2 size-[18px] shrink-0 text-primary" aria-hidden="true" />
           <label htmlFor="app-land-search" className="sr-only">Search land, plots, and locations</label>
@@ -84,7 +85,7 @@ export default function MedianHomePage({ activeCategory }: { activeCategory: Lan
           <Link
             href="/properties?showFilters=true"
             aria-label="Open property filters"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef5ed] text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <SlidersHorizontal className="size-[18px]" aria-hidden="true" />
           </Link>
@@ -105,7 +106,7 @@ export default function MedianHomePage({ activeCategory }: { activeCategory: Lan
                 aria-label={`${name}${activeCategory === value ? ", selected filter. Tap again to clear" : ", filter latest properties"}`}
                 className="group flex w-[82px] shrink-0 snap-start flex-col items-center gap-1 rounded-xl py-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className={`flex size-12 items-center justify-center rounded-[16px] border transition-colors group-active:scale-95 ${selected ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border/70 bg-muted text-primary group-hover:bg-primary/10"}`}>
+                <span className={`flex size-12 items-center justify-center rounded-[16px] border transition-all group-active:scale-95 ${selected ? "l2l-category-icon-active border-transparent text-white" : "l2l-category-icon border-[#e5eee4] text-primary group-hover:bg-primary/10"}`}>
                   <Icon className="size-6" strokeWidth={1.9} aria-hidden="true" />
                 </span>
                 <span className={`min-h-3 text-[10px] font-semibold leading-tight ${selected ? "text-primary" : "text-muted-foreground"}`}>
@@ -152,7 +153,7 @@ export default function MedianHomePage({ activeCategory }: { activeCategory: Lan
               key={title}
               href={href}
               aria-label={`${title}: ${description}`}
-              className="group flex h-16 w-16 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[14px] border border-border/70 bg-muted p-1.5 text-center shadow-sm transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="l2l-service-card group flex h-16 w-16 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[14px] border border-[#e5eee4] p-1.5 text-center shadow-sm transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon className="size-[18px] text-primary" strokeWidth={1.9} aria-hidden="true" />
               <span className="text-[10px] font-bold leading-tight text-foreground">{title}</span>
