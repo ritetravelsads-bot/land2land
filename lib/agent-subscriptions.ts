@@ -249,6 +249,10 @@ export async function ensureAgentSubscriptionIndexes(db: Db) {
         { name: "agent_payment_history" },
       ),
       db.collection(SUBSCRIPTION_COLLECTIONS.payments).createIndex(
+        { provider_order_id: 1 },
+        { unique: true, sparse: true, name: "provider_order_unique" },
+      ),
+      db.collection(SUBSCRIPTION_COLLECTIONS.payments).createIndex(
         { status: 1, verified_at: -1, plan_code: 1 },
         { name: "verified_payment_reports" },
       ),
@@ -641,8 +645,11 @@ export async function assignAgentPlan(input: {
   customQuota?: number
   startsAt?: string
   expiresAt?: string | null
+  paymentId?: string
+  providerReference?: string
 }) {
   const agentId = parseObjectId(input.agentId, "agent ID")
+  const paymentId = input.paymentId ? parseObjectId(input.paymentId, "payment ID") : null
   if (input.customQuota !== undefined && (!Number.isInteger(input.customQuota) || input.customQuota < 0)) {
     throw new AgentSubscriptionError("Custom publishing limit must be a non-negative whole number.")
   }
@@ -651,6 +658,18 @@ export async function assignAgentPlan(input: {
     if (!agent || agent.user_type !== "associate") throw new AgentSubscriptionError("Agent account not found.", 404, "AGENT_NOT_FOUND")
     const plan = await db.collection(SUBSCRIPTION_COLLECTIONS.plans).findOne({ plan_code: input.planCode }, { session })
     if (!plan) throw new AgentSubscriptionError("Plan category is not initialized.", 404, "PLAN_NOT_FOUND")
+    if (paymentId) {
+      const payment = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).findOne({ _id: paymentId, agent_id: agentId }, { session })
+      if (!payment || payment.plan_code !== plan.plan_code) throw new AgentSubscriptionError("Payment order does not match this plan.", 400, "PAYMENT_MISMATCH")
+      if (payment.status === "paid" && payment.subscription_id) {
+        const alreadyAssigned = await db.collection(SUBSCRIPTION_COLLECTIONS.subscriptions).findOne({ _id: payment.subscription_id, agent_id: agentId }, { session })
+        if (alreadyAssigned) return serializeMongoValue(alreadyAssigned)
+      }
+      if (payment.status !== "pending") throw new AgentSubscriptionError("This payment order is no longer payable.", 409, "PAYMENT_ALREADY_PROCESSED")
+      if (Number(payment.amount) !== Number(plan.price_amount) || payment.currency !== (plan.currency || "INR")) {
+        throw new AgentSubscriptionError("The plan price changed after this payment order was created. Start checkout again.", 409, "PLAN_PRICE_CHANGED")
+      }
+    }
     const planUnlimited = input.customQuota === undefined && plan.unlimited_listings === true
     if (plan.plan_code !== "free" && !planUnlimited && plan.publishing_limit == null) {
       throw new AgentSubscriptionError("Configure this plan's publishing limit before assignment.")
@@ -714,6 +733,22 @@ export async function assignAgentPlan(input: {
     }
     const inserted = await db.collection(SUBSCRIPTION_COLLECTIONS.subscriptions).insertOne(subscriptionDoc, { session })
     const subscriptionId = inserted.insertedId
+
+    if (paymentId) {
+      const paymentUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+        { _id: paymentId, agent_id: agentId, status: "pending" },
+        { $set: {
+          status: "paid",
+          subscription_id: subscriptionId,
+          provider_reference: input.providerReference,
+          verified_at: now,
+          verified_by: "razorpay_signature_and_api",
+          updated_at: now,
+        } },
+        { session },
+      )
+      if (paymentUpdate.modifiedCount !== 1) throw new AgentSubscriptionError("Payment was already processed.", 409, "PAYMENT_ALREADY_PROCESSED")
+    }
 
     if (baseline > 0) {
       await db.collection("listings").updateMany(

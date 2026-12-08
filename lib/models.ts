@@ -140,7 +140,12 @@ export interface AgentSubscriptionPayment {
   currency: string
   status: SubscriptionPaymentStatus
   provider?: string | null
+  provider_order_id?: string | null
+  provider_receipt?: string | null
   provider_reference?: string | null
+  amount_paise?: number
+  idempotency_key?: string
+  failure_reason?: string
   verified_at?: Date | string | null
   verified_by?: string | null
   created_at: Date | string

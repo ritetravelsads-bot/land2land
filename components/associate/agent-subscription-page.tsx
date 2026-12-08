@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
-import useSWR from "swr"
+import { useState, type ReactNode } from "react"
+import useSWR, { mutate } from "swr"
 import { CalendarClock, CircleDollarSign, FileText, ShieldCheck, Wallet } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -40,8 +40,93 @@ function formatPrice(amount: number | null, currency = "INR", cycle?: string | n
   return cycle === "monthly" || cycle === "yearly" ? `${price} / ${cycle === "monthly" ? "month" : "year"}` : price
 }
 
+type RazorpayCheckoutResponse = {
+  razorpay_order_id: string
+  razorpay_payment_id: string
+  razorpay_signature: string
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void
+      on: (event: string, callback: (response: { error?: { description?: string } }) => void) => void
+    }
+  }
+}
+
+function loadRazorpayCheckout() {
+  if (window.Razorpay) return Promise.resolve()
+  return new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout="true"]')
+    const script = existing || document.createElement("script")
+    script.src = "https://checkout.razorpay.com/v1/checkout.js"
+    script.async = true
+    script.dataset.razorpayCheckout = "true"
+    script.onload = () => window.Razorpay ? resolve() : reject(new Error("Razorpay checkout did not load."))
+    script.onerror = () => reject(new Error("Could not load Razorpay checkout."))
+    if (!existing) document.body.appendChild(script)
+  })
+}
+
 export default function AgentSubscriptionPage() {
+  const [checkoutPlanCode, setCheckoutPlanCode] = useState<string | null>(null)
+  const [checkoutMessage, setCheckoutMessage] = useState<{ type: "error" | "success"; text: string } | null>(null)
   const { data, error, isLoading } = useSWR<AgentSubscriptionData>("/api/agent/subscription", fetcher)
+
+  async function startCheckout(planCode: string) {
+    setCheckoutPlanCode(planCode)
+    setCheckoutMessage(null)
+    try {
+      const orderResponse = await fetch("/api/agent/subscription/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ planCode }),
+      })
+      const orderData = await orderResponse.json()
+      if (!orderResponse.ok) throw new Error(orderData.error || "Could not start checkout.")
+      await loadRazorpayCheckout()
+      if (!window.Razorpay) throw new Error("Razorpay checkout is unavailable in this browser.")
+
+      const checkout = new window.Razorpay({
+        key: orderData.keyId,
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
+        name: "Land2Land",
+        description: orderData.plan.name,
+        order_id: orderData.order.id,
+        prefill: orderData.prefill,
+        handler: async (paymentResponse: RazorpayCheckoutResponse) => {
+          try {
+            const verifyResponse = await fetch("/api/agent/subscription/checkout/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify(paymentResponse),
+            })
+            const verifyData = await verifyResponse.json()
+            if (!verifyResponse.ok) throw new Error(verifyData.error || "Payment verification failed.")
+            setCheckoutMessage({ type: "success", text: "Payment verified and your subscription is active." })
+            await mutate("/api/agent/subscription")
+          } catch (verifyError) {
+            setCheckoutMessage({ type: "error", text: verifyError instanceof Error ? verifyError.message : "Payment verification failed." })
+          } finally {
+            setCheckoutPlanCode(null)
+          }
+        },
+        modal: { ondismiss: () => setCheckoutPlanCode(null) },
+      })
+      checkout.on("payment.failed", (event) => {
+        setCheckoutMessage({ type: "error", text: event.error?.description || "Payment failed. You can try again." })
+        setCheckoutPlanCode(null)
+      })
+      checkout.open()
+    } catch (checkoutError) {
+      setCheckoutMessage({ type: "error", text: checkoutError instanceof Error ? checkoutError.message : "Could not start checkout." })
+      setCheckoutPlanCode(null)
+    }
+  }
 
   if (isLoading) return <div className="flex flex-col gap-4" aria-label="Loading plan details">{[0, 1, 2].map((item) => <div key={item} className="h-32 animate-pulse rounded-2xl bg-muted" />)}</div>
   if (error || !data) return <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">{error?.message || "Could not load your plan details."}</div>
@@ -110,8 +195,9 @@ export default function AgentSubscriptionPage() {
       <section aria-labelledby="available-plans-heading" className="flex flex-col gap-3">
         <div>
           <h2 id="available-plans-heading" className="text-lg font-bold">Available plans</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Plan settings are configured by the Land2Land administrator.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Choose a plan to securely pay with Razorpay. Your subscription activates only after server-side payment verification.</p>
         </div>
+        {checkoutMessage && <p role={checkoutMessage.type === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${checkoutMessage.type === "error" ? "border-destructive/30 bg-destructive/5 text-destructive" : "border-primary/30 bg-primary/5 text-foreground"}`}>{checkoutMessage.text}</p>}
         {data.plans.length ? (
           <div className="grid gap-3 md:grid-cols-2">
             {data.plans.map((plan) => {
@@ -126,10 +212,16 @@ export default function AgentSubscriptionPage() {
                     <p className="text-xl font-bold">{formatPrice(plan.price_amount, plan.currency, plan.billing_cycle)}</p>
                     <p className="text-sm text-muted-foreground">Publishing allowance: {plan.publishing_limit ?? (plan.plan_code === "free" ? "Set per agent" : "Not configured")}</p>
                     <ul className="flex flex-col gap-1 text-sm text-muted-foreground">{plan.benefits?.length ? plan.benefits.map((benefit) => <li key={benefit}>• {benefit}</li>) : <li>Plan details available from the administrator.</li>}</ul>
-                    <Button type="button" variant={isCurrent ? "secondary" : "outline"} disabled className="mt-1 w-full">
-                      {isCurrent ? "Current plan" : "Online purchase not configured"}
+                    <Button
+                      type="button"
+                      variant={isCurrent ? "secondary" : "default"}
+                      disabled={isCurrent || !plan.purchase_enabled || checkoutPlanCode !== null}
+                      onClick={() => void startCheckout(plan.plan_code)}
+                      className="mt-1 w-full"
+                    >
+                      {checkoutPlanCode === plan.plan_code ? "Opening secure checkout…" : isCurrent ? "Current plan" : plan.purchase_enabled ? "Continue with Razorpay" : "Online purchase unavailable"}
                     </Button>
-                    {!isCurrent && <p className="text-center text-xs text-muted-foreground">Contact the administrator for manual assignment. No payment is taken here.</p>}
+                    {!isCurrent && <p className="text-center text-xs text-muted-foreground">{plan.purchase_enabled ? "Payment is verified by Land2Land before plan benefits are applied." : "Online checkout is disabled for this plan. Contact the administrator."}</p>}
                   </CardContent>
                 </Card>
               )

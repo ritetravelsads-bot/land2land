@@ -1,22 +1,92 @@
+import { randomUUID } from "node:crypto"
 import { NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { getDatabase } from "@/lib/mongodb"
+import { ensureAgentSubscriptionIndexes, SUBSCRIPTION_COLLECTIONS } from "@/lib/agent-subscriptions"
+import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 
-export async function POST() {
+export async function POST(request: Request) {
   const user = await getCurrentUser()
   if (!user || user.user_type !== "associate") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const credentials = getRazorpayCredentials()
+  if (!credentials) {
+    return NextResponse.json({ error: "Online payments are not configured yet. Add the Razorpay keys to the server environment." }, { status: 503 })
+  }
 
-  // No payment provider is configured in this project. Never create a paid
-  // entitlement or mark a plan active until a provider callback is verified.
-  return NextResponse.json(
-    {
-      code: "PAYMENT_PROVIDER_NOT_CONFIGURED",
-      error: "Online plan purchases are not available yet. Contact the administrator for a manual plan assignment.",
-    },
-    { status: 503 },
-  )
+  try {
+    const body = await request.json()
+    const planCode = typeof body?.planCode === "string" ? body.planCode.trim() : ""
+    if (!/^(starter|growth|pro|business|premium|enterprise)$/.test(planCode)) {
+      return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 })
+    }
+
+    const db = await getDatabase()
+    await ensureAgentSubscriptionIndexes(db)
+    const plan = await db.collection(SUBSCRIPTION_COLLECTIONS.plans).findOne({
+      plan_code: planCode,
+      status: "active",
+      purchase_enabled: true,
+    })
+    if (!plan || !Number.isFinite(Number(plan.price_amount)) || Number(plan.price_amount) <= 0) {
+      return NextResponse.json({ error: "This plan is not currently available for online purchase." }, { status: 400 })
+    }
+
+    const price = Number(plan.price_amount)
+    const amountPaise = Math.round(price * 100)
+    if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0 || Math.abs(amountPaise / 100 - price) > 0.000001) {
+      return NextResponse.json({ error: "The plan price is invalid for payment." }, { status: 400 })
+    }
+
+    const now = new Date()
+    const paymentInsert = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).insertOne({
+      agent_id: user._id,
+      plan_id: plan._id,
+      plan_code: plan.plan_code,
+      plan_name: plan.name,
+      amount: price,
+      currency: plan.currency || "INR",
+      amount_paise: amountPaise,
+      provider: "razorpay",
+      provider_order_id: null,
+      status: "pending",
+      idempotency_key: randomUUID(),
+      created_at: now,
+      updated_at: now,
+    })
+    const receipt = `l2l_${paymentInsert.insertedId.toHexString()}`
+
+    try {
+      const order = await createRazorpayOrder({
+        amountPaise,
+        currency: plan.currency || "INR",
+        receipt,
+        notes: { associate_id: user._id.toHexString(), plan_code: planCode, payment_record_id: paymentInsert.insertedId.toHexString() },
+      })
+      await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+        { _id: paymentInsert.insertedId, agent_id: user._id, status: "pending" },
+        { $set: { provider_order_id: order.id, provider_receipt: receipt, updated_at: new Date() } },
+      )
+      return NextResponse.json({
+        keyId: credentials.keyId,
+        order: { id: order.id, amount: order.amount, currency: order.currency },
+        plan: { name: plan.name, description: plan.description || "Land2Land associate subscription" },
+        prefill: { name: user.username || "", email: user.email || "", contact: user.phone_number || "" },
+      })
+    } catch (error) {
+      await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+        { _id: paymentInsert.insertedId, status: "pending" },
+        { $set: { status: "failed", failure_reason: "order_creation_failed", updated_at: new Date() } },
+      )
+      console.error("[agent/subscription/checkout] Razorpay order creation failed:", error)
+      return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 })
+    }
+  } catch (error) {
+    console.error("[agent/subscription/checkout] Failed to create payment order:", error)
+    return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 500 })
+  }
 }
