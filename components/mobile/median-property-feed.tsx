@@ -128,7 +128,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
       {/* Property Image */}
       <Link
         href={getPropertyUrl(listing)}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <div className="relative aspect-[2.2/1] w-full overflow-hidden bg-muted">
 
@@ -161,16 +161,16 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
         </div>
 
         {/* Property Information */}
-        <div className="flex min-h-[62px] flex-col gap-1 p-1.5 sm:min-h-[88px] sm:p-3.5">
+        <div className="flex flex-1 flex-col gap-1.5 p-2 sm:min-h-[88px] sm:p-3.5">
 
           {/* Property Name */}
-          <h3 className="line-clamp-1 text-[11px] font-bold leading-[1.25] tracking-[-0.02em] text-foreground sm:text-[15px]">
+          <h3 className="line-clamp-2 min-h-[2.6em] text-[13px] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-[15px]">
             {listing.property_name || "Land listing"}
           </h3>
 
           {/* Property Location */}
           {location && (
-            <p className="flex min-w-0 items-center gap-1 text-[10px] leading-tight font-medium text-muted-foreground sm:text-xs">
+            <p className="flex min-w-0 items-center gap-1 text-[12px] leading-[1.35] font-medium text-muted-foreground sm:text-xs">
               <MapPin
                 className="size-3.5 shrink-0 text-primary"
                 aria-hidden="true"
@@ -180,10 +180,10 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
           )}
 
           {/* Area and Price */}
-          <div className="mt-auto flex items-end justify-between gap-1.5 border-t border-border/70 pt-1">
+          <div className="mt-auto flex flex-col items-start gap-1 border-t border-border/70 pt-1.5 sm:flex-row sm:items-end sm:justify-between">
 
             {area ? (
-              <span className="flex min-w-0 items-center gap-1 text-[10px] font-medium text-muted-foreground sm:text-xs">
+              <span className="flex min-w-0 items-center gap-1 text-[12px] font-medium leading-[1.35] text-muted-foreground sm:text-xs">
                 <Maximize2
                   className="size-3.5 shrink-0 text-primary"
                   aria-hidden="true"
@@ -194,7 +194,7 @@ function PropertyCard({ listing }: { listing: ListingSummary }) {
               <span />
             )}
 
-              <p className="min-w-0 truncate text-right text-[14px] font-extrabold leading-tight tracking-[-0.02em] text-primary sm:text-base">
+              <p className="min-w-0 text-[16px] font-bold leading-tight tracking-[-0.02em] text-primary sm:text-base">
               {price}
             </p>
           </div>
@@ -242,7 +242,7 @@ function PropertyCardSkeleton({
     >
       <div className="aspect-[2.2/1] animate-pulse bg-muted" />
 
-      <div className="flex min-h-[62px] flex-col gap-1 p-1.5 sm:min-h-[88px] sm:p-3.5">
+      <div className="flex flex-1 flex-col gap-1.5 p-2 sm:min-h-[88px] sm:p-3.5">
         <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
         <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
         <div className="mt-auto flex justify-between border-t border-border pt-1.5">
@@ -279,21 +279,21 @@ export default function MedianPropertyFeed({
   return (
     <section
       aria-labelledby={headingId}
-      className="pb-2 pt-4 sm:py-5"
+      className="pb-3 pt-5 sm:py-5"
     >
       {/* Section Header */}
-      <div className="mb-2 flex items-center justify-between gap-3 px-[18px] sm:mb-3 sm:px-6">
+      <div className="mb-3 flex items-center justify-between gap-3 px-[18px] sm:mb-3 sm:px-6">
 
         <div className="min-w-0">
           <h2
             id={headingId}
-            className="border-l-4 border-primary pl-2 text-[16px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:pl-3 sm:text-[21px]"
+            className="border-l-4 border-primary pl-2 text-[18px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:pl-3 sm:text-[21px]"
           >
             {title}
           </h2>
 
           {description && (
-            <p className="mt-1 pl-3 text-[10px] leading-tight text-muted-foreground sm:text-xs">
+            <p className="mt-1 pl-3 text-[12px] leading-[1.35] text-muted-foreground sm:text-xs">
               {description}
             </p>
           )}
@@ -301,7 +301,7 @@ export default function MedianPropertyFeed({
 
         <Link
           href={href}
-          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[10px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
+          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
         >
           See All
           <ArrowRight className="size-3.5" aria-hidden="true" />

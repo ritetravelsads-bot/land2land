@@ -29,7 +29,7 @@ function LocationSkeleton() {
   return (
     <div className="scrollbar-hide flex gap-2 overflow-hidden px-[18px] sm:px-6" aria-label="Loading popular locations" aria-busy="true">
       {[0, 1, 2].map((item) => (
-        <div key={item} className="h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 animate-pulse rounded-[12px] bg-muted sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl" />
+        <div key={item} className="h-[80px] w-[30vw] min-w-[110px] max-w-[120px] shrink-0 animate-pulse rounded-[12px] bg-muted sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl" />
       ))}
     </div>
   )
@@ -45,14 +45,14 @@ export default function MedianPopularLocations() {
   const locations = data?.locations ?? []
 
   return (
-    <section aria-labelledby="app-locations-heading" className="py-1.5 sm:py-3">
+    <section aria-labelledby="app-locations-heading" className="py-3 sm:py-3">
       <div className="mb-2 flex items-center justify-between gap-3 px-[18px] sm:px-6">
-        <h2 id="app-locations-heading" className="border-l-4 border-primary pl-2 text-[16px] font-bold leading-tight tracking-[-0.035em] text-foreground sm:pl-3 sm:text-xl">
+        <h2 id="app-locations-heading" className="border-l-4 border-primary pl-2 text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground sm:pl-3 sm:text-xl">
           Popular Locations
         </h2>
         <Link
           href="/properties"
-          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[10px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
+          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-xs"
         >
           See All
           <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -76,7 +76,7 @@ export default function MedianPopularLocations() {
                 key={`${location.city}-${location.state}`}
                 href={`/properties?${params.toString()}`}
                 aria-label={`Explore ${location.count} ${location.count === 1 ? "listing" : "listings"} in ${location.city}${location.state ? `, ${location.state}` : ""}`}
-                className="l2l-location-card group relative flex h-[70px] w-[23vw] min-w-[80px] max-w-[94px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[12px] border border-white/60 bg-muted transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl"
+                className="l2l-location-card group relative flex h-[80px] w-[30vw] min-w-[110px] max-w-[120px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[12px] border border-white/60 bg-muted transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[110px] sm:w-[42vw] sm:max-w-[13rem] sm:rounded-2xl"
               >
                 {location.image ? (
                   <img src={location.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -87,12 +87,12 @@ export default function MedianPopularLocations() {
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/25 to-transparent" aria-hidden="true" />
                 <span className="relative z-10 flex min-w-0 flex-col gap-0.5 p-2.5 sm:p-3">
-                  <span className="flex min-w-0 items-center gap-1 text-[10px] font-bold leading-tight text-card sm:text-sm">
+                  <span className="flex min-w-0 items-center gap-1 text-[12px] font-bold leading-tight text-card sm:text-sm">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{location.city}</span>
                   </span>
                   {location.state && <span className="hidden truncate pl-[18px] text-[11px] leading-tight text-card/85 sm:block">{location.state}</span>}
-                  <span className="pl-[15px] text-[10px] font-medium leading-tight text-card/90 sm:pl-[18px] sm:text-[11px]">
+                  <span className="pl-[15px] text-[11px] font-medium leading-tight text-card/90 sm:pl-[18px] sm:text-[11px]">
                     {location.count.toLocaleString("en-IN")} {location.count === 1 ? "listing" : "listings"}
                   </span>
                 </span>

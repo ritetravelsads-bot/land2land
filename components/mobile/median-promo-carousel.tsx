@@ -31,7 +31,7 @@ export default function MedianPromoCarousel() {
     <section
       aria-label="Premium land opportunities"
       aria-roledescription="carousel"
-      className="relative isolate flex h-[156px] overflow-hidden rounded-[18px] bg-primary text-primary-foreground shadow-md sm:h-[260px] sm:rounded-[28px]"
+      className="relative isolate flex min-h-[182px] overflow-hidden rounded-[18px] bg-primary text-primary-foreground shadow-md sm:min-h-[260px] sm:rounded-[28px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -56,25 +56,25 @@ export default function MedianPromoCarousel() {
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,55,29,0.90)_0%,rgba(0,70,35,0.62)_48%,rgba(0,60,30,0.08)_100%)]" aria-hidden="true" />
 
       <div className="flex w-full flex-col items-start justify-center p-3 pr-12 sm:max-w-[70%] sm:p-8 sm:pr-20">
-        <span className="inline-flex items-center gap-1 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-2 py-1 text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:text-xs">
+        <span className="inline-flex items-center gap-1 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-2 py-1 text-[12px] font-semibold text-primary-foreground backdrop-blur-sm sm:text-xs">
           <Star className="size-3 shrink-0 fill-current" aria-hidden="true" />
           Premium Land Opportunities
         </span>
 
-        <h2 className="mt-1.5 max-w-[19rem] text-[18px] font-bold leading-[1.1] tracking-[-0.035em] text-primary-foreground sm:mt-3 sm:text-[34px]">
+        <h2 className="mt-1.5 max-w-[19rem] text-[21px] font-bold leading-[1.15] tracking-[-0.035em] text-primary-foreground sm:mt-3 sm:text-[34px]">
           Invest in Land,
           <br />
           Build a Better Future
         </h2>
 
-        <p className="mt-1 max-w-[19rem] text-[10px] leading-[1.3] text-primary-foreground/90 sm:mt-2 sm:text-base">
+        <p className="mt-1 max-w-[19rem] text-[12px] leading-[1.35] text-primary-foreground/90 sm:mt-2 sm:text-base">
           Explore verified and premium land listings across India.
         </p>
 
         <Button
           asChild
           size="sm"
-          className="mt-2 min-h-8 rounded-full bg-card px-3 text-[10px] font-bold text-primary shadow-sm hover:bg-card/90 sm:mt-4 sm:min-h-10 sm:px-5 sm:text-sm"
+          className="mt-2 min-h-8 rounded-full bg-card px-3 text-[13px] font-bold text-primary shadow-sm hover:bg-card/90 sm:mt-4 sm:min-h-10 sm:px-5 sm:text-sm"
         >
           <Link href="/properties">
             Explore Properties
