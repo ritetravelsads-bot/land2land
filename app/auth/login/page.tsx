@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen w-full median-auth-page lg:grid lg:min-h-0 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[65fr_35fr]">
+    <main className="median-login-page min-h-screen w-full median-auth-page lg:grid lg:h-[calc(100dvh-4rem)] lg:min-h-0 lg:grid-cols-[65fr_35fr] lg:overflow-hidden">
       {/* Left: List Your Land promo (65%) — hidden on small screens */}
-      <section className="relative hidden h-[calc(100vh-4rem)] min-h-[calc(100vh-4rem)] overflow-y-auto lg:block" aria-label="List your land on Land2Land">
+      <section className="median-login-promo-scroll relative hidden min-h-0 overflow-y-auto lg:block lg:h-full" aria-label="List your land on Land2Land">
         <ListLandPromo />
       </section>
 

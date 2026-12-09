@@ -683,6 +683,38 @@ header.header-scroll-aware.header-scrolled {
   }
 }
 
+/* Keep the login split panel inside the viewport and avoid global section containment gaps. */
+.median-login-page > section {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+.median-login-promo-scroll {
+  overscroll-behavior-y: contain;
+  scrollbar-color: color-mix(in srgb, var(--land-primary) 38%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 38%);
+  background-clip: padding-box;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 58%);
+  background-clip: padding-box;
+}
+
 /* Custom keyframes - GPU composited properties only (transform, opacity) */
 @keyframes fadeIn {
   from {
