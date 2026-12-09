@@ -213,7 +213,7 @@ export default function MedianAppHeader() {
       </header>
 
       <div
-        className="w-full shrink-0"
+        className="median-app-header-spacer w-full shrink-0"
         style={{ height: "calc(52px + env(safe-area-inset-top, 0px))" }}
         aria-hidden="true"
       />

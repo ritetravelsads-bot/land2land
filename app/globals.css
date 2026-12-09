@@ -988,8 +988,8 @@ header.header-scroll-aware.header-scrolled {
   env(safe-area-inset-top) so its content clears the status bar text/icons.
   Without this, the logo/icons sit underneath the carrier/time text = white gap.
 */
-.median-app header,
-.pwa-standalone header {
+.median-app .median-app-header,
+.pwa-standalone .median-app-header {
   /* Keep app chrome compact while leaving room for the native status bar. */
   height: calc(52px + env(safe-area-inset-top, 0px)) !important;
   min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
@@ -997,16 +997,16 @@ header.header-scroll-aware.header-scrolled {
   background-color: white;
 }
 
-.median-app header nav,
-.pwa-standalone header nav {
+.median-app .median-app-header nav,
+.pwa-standalone .median-app-header nav {
   /* Keep the logo and controls centered in the compact header below the status bar. */
   padding-top: env(safe-area-inset-top, 0px);
   height: 100%;
   align-items: center;
 }
 
-.median-app header + div[aria-hidden="true"],
-.pwa-standalone header + div[aria-hidden="true"] {
+.median-app .median-app-header-spacer,
+.pwa-standalone .median-app-header-spacer {
   height: calc(52px + env(safe-area-inset-top, 0px)) !important;
 }
 
