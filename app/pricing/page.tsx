@@ -62,52 +62,6 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* Brokerage model */}
-        <section className="w-full py-16 md:py-20 px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground text-balance">
-                Brokerage — Only on Successful Closure
-              </h2>
-              <p className="text-muted-foreground leading-relaxed">
-                Land2Land charges brokerage as a small percentage of the deal value, collected from both sides only
-                once the transaction is complete and registered.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="bg-card border border-border rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <Handshake className="h-6 w-6 text-primary" />
-                </div>
-                <p className="text-4xl font-bold text-primary mb-1">2%</p>
-                <p className="text-sm font-semibold text-foreground mb-2">Seller Brokerage</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Charged on the final deal value upon successful sale and registry.
-                </p>
-              </div>
-              <div className="bg-card border border-border rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <Handshake className="h-6 w-6 text-primary" />
-                </div>
-                <p className="text-4xl font-bold text-primary mb-1">2%</p>
-                <p className="text-sm font-semibold text-foreground mb-2">Buyer Brokerage</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Charged on the final deal value, collected upon deal closure and registry.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-start gap-3 bg-primary/5 border border-primary/20 rounded-xl p-4 max-w-3xl mx-auto">
-              <ShieldCheck className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <p className="text-sm text-foreground/90 leading-relaxed">
-                No brokerage is charged upfront. You only pay once your deal is verified, agreed, and successfully
-                closed at the registry.
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* Seller listing plans */}
         <section className="w-full py-16 md:py-20 px-4 bg-muted/30 border-t border-border">
           <div className="max-w-5xl mx-auto">
