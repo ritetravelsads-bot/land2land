@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { ObjectId } from "mongodb"
 import { verifyVerificationToken } from "@/lib/otp"
 import { creditAutomaticRewardsForEvent, seedAutomaticRewardTasks } from "@/lib/automatic-rewards"
+import { grantAssociateWelcomeBenefit } from "@/lib/agent-subscriptions"
 import { type NextRequest, NextResponse } from "next/server"
 
 // Shared profile-update endpoint for ALL user types (customer, buyer, seller,
@@ -67,6 +68,7 @@ export async function PUT(req: NextRequest) {
 
     const savedUser = await db.collection("users").findOne({ _id: new ObjectId(user._id) })
     let newlyCredited: Array<{ task_title?: string; points?: number }> = []
+    let welcomeBenefit: { awarded: boolean; amount?: number; expiresAt?: Date; reason?: string } = { awarded: false }
     if (savedUser?.user_type === "associate") {
       await seedAutomaticRewardTasks(db, user._id)
       const credits = await Promise.allSettled([
@@ -74,9 +76,17 @@ export async function PUT(req: NextRequest) {
         creditAutomaticRewardsForEvent(user._id, "mobile_verified"),
       ])
       newlyCredited = credits.flatMap((entry) => entry.status === "fulfilled" ? entry.value.flatMap((credit) => credit.credited ? [{ task_title: credit.task_title, points: credit.points }] : []) : [])
+      welcomeBenefit = await grantAssociateWelcomeBenefit(user._id)
     }
 
-    return NextResponse.json({ success: true, profile_picture: updates.profile_picture, newly_credited: newlyCredited })
+    return NextResponse.json({
+      success: true,
+      profile_picture: updates.profile_picture,
+      newly_credited: newlyCredited,
+      welcome_credits_awarded: welcomeBenefit.awarded,
+      welcome_credit_amount: welcomeBenefit.amount ?? 0,
+      welcome_credit_expires_at: welcomeBenefit.expiresAt ?? null,
+    })
   } catch (error) {
     console.error("[v0] Error updating profile:", error)
     return NextResponse.json({ error: "Failed to update profile" }, { status: 500 })

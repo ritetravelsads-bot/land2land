@@ -9,6 +9,7 @@ import ProfileImageUpload from "@/components/account/profile-image-upload"
 import DeleteAccountSection from "@/components/account/delete-account-section"
 import { PhoneVerification } from "@/components/property/phone-verification"
 import { toast } from "sonner"
+import { WelcomeBenefitDialog } from "@/components/associate/welcome-benefit-dialog"
 
 type FeedbackState = { type: "success" | "error"; message: string } | null
 
@@ -17,6 +18,7 @@ export default function AssociateProfilePage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState<FeedbackState>(null)
+  const [welcomeAward, setWelcomeAward] = useState<{ open: boolean; amount: number }>({ open: false, amount: 5 })
 
   const [displayName, setDisplayName] = useState("")
   const [phoneNumber, setPhoneNumber] = useState("")
@@ -70,6 +72,11 @@ export default function AssociateProfilePage() {
           phone_number: phoneNumber,
           profile_picture: profilePicture,
         }))
+        if (data.welcome_credits_awarded) {
+          const amount = Number(data.welcome_credit_amount) || 5
+          setWelcomeAward({ open: true, amount })
+          toast.success(`${amount} free listing credits unlocked`)
+        }
       } else {
         setFeedback({ type: "error", message: data.error || "Failed to update profile." })
       }
@@ -201,6 +208,12 @@ export default function AssociateProfilePage() {
       </div>
 
       <DeleteAccountSection />
+      <WelcomeBenefitDialog
+        open={welcomeAward.open}
+        onOpenChange={(open) => setWelcomeAward((current) => ({ ...current, open }))}
+        awarded
+        amount={welcomeAward.amount}
+      />
     </div>
   )
 }

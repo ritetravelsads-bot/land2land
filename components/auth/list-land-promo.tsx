@@ -28,7 +28,7 @@ const stats = [
 
 export default function ListLandPromo() {
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className="relative min-h-full w-full overflow-hidden">
       {/* Background image */}
       <img
         src="/land-plot-aerial-view.jpg"
@@ -41,7 +41,7 @@ export default function ListLandPromo() {
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
       {/* Content */}
-      <div className="relative z-10 flex h-full flex-col justify-between p-8 lg:p-12 xl:p-16 text-white">
+      <div className="relative z-10 flex min-h-full flex-col justify-between gap-8 p-8 text-white lg:p-12 xl:p-16">
         {/* Top: badge + headline */}
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 backdrop-blur-sm ring-1 ring-white/25">

@@ -3,7 +3,7 @@ import BighaAcreConverter from "@/components/tools/bigha-acre-converter"
 
 export const metadata: Metadata = {
   title: "Bigha to Acre Converter | Land2Land",
-  description: "Convert Bigha to acres with Land2Land’s quick area calculator. Includes a clear note on regional Bigha measurement differences across India.",
+  description: "Convert bigha to acres using regional land-measurement references for Haryana, Punjab, Rajasthan, Uttar Pradesh, and more. Includes a custom local conversion option.",
   alternates: { canonical: "https://land2land.com/bigha-to-acre" },
 }
 

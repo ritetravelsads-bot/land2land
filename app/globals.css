@@ -107,6 +107,117 @@ html {
   scroll-behavior: smooth;
 }
 
+.guide-article-content {
+  color: var(--foreground);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.guide-article-content > :first-child {
+  margin-top: 0;
+}
+
+.guide-article-content h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--foreground);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.guide-article-content h3,
+.guide-article-content h4 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.guide-article-content p,
+.guide-article-content li {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.guide-article-content p + p,
+.guide-article-content p + ul,
+.guide-article-content p + ol,
+.guide-article-content ul + p,
+.guide-article-content ol + p {
+  margin-top: 1rem;
+}
+
+.guide-article-content ul,
+.guide-article-content ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+}
+
+.guide-article-content ul {
+  list-style: disc;
+}
+
+.guide-article-content ol {
+  list-style: decimal;
+}
+
+.guide-article-content li::marker {
+  color: var(--primary);
+}
+
+.guide-article-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide-article-content strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.guide-article-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.guide-article-content th,
+.guide-article-content td {
+  min-width: 8rem;
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-article-content th {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.guide-article-content td {
+  color: var(--muted-foreground);
+}
+
+.guide-article-content blockquote {
+  margin: 1.5rem 0;
+  border-left: 3px solid var(--primary);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+}
+
 /* ============================================================
    GLOBAL MOBILE / TOUCH IMPROVEMENTS
    Applied to ALL mobile browsers — not just .median-app wrapper
@@ -572,6 +683,38 @@ header.header-scroll-aware.header-scrolled {
   }
 }
 
+/* Keep the login split panel inside the viewport and avoid global section containment gaps. */
+.median-login-page > section {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+.median-login-promo-scroll {
+  overscroll-behavior-y: contain;
+  scrollbar-color: color-mix(in srgb, var(--land-primary) 38%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 38%);
+  background-clip: padding-box;
+}
+
+.median-login-promo-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 58%);
+  background-clip: padding-box;
+}
+
 /* Custom keyframes - GPU composited properties only (transform, opacity) */
 @keyframes fadeIn {
   from {
@@ -877,8 +1020,8 @@ header.header-scroll-aware.header-scrolled {
   env(safe-area-inset-top) so its content clears the status bar text/icons.
   Without this, the logo/icons sit underneath the carrier/time text = white gap.
 */
-.median-app header,
-.pwa-standalone header {
+.median-app .median-app-header,
+.pwa-standalone .median-app-header {
   /* Keep app chrome compact while leaving room for the native status bar. */
   height: calc(52px + env(safe-area-inset-top, 0px)) !important;
   min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
@@ -886,16 +1029,16 @@ header.header-scroll-aware.header-scrolled {
   background-color: white;
 }
 
-.median-app header nav,
-.pwa-standalone header nav {
+.median-app .median-app-header nav,
+.pwa-standalone .median-app-header nav {
   /* Keep the logo and controls centered in the compact header below the status bar. */
   padding-top: env(safe-area-inset-top, 0px);
   height: 100%;
   align-items: center;
 }
 
-.median-app header + div[aria-hidden="true"],
-.pwa-standalone header + div[aria-hidden="true"] {
+.median-app .median-app-header-spacer,
+.pwa-standalone .median-app-header-spacer {
   height: calc(52px + env(safe-area-inset-top, 0px)) !important;
 }
 

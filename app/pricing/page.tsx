@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Handshake, Sparkles, Check, ShieldCheck, ArrowRight, Phone, MapPin, TrendingUp, FileText, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { generateWebPageSchema } from "@/lib/schema-markup-generator"
+import { ShowcasePlans } from "@/components/pricing/showcase-plans"
 
 export const metadata: Metadata = {
   title: "Pricing & Fees | Land2Land's Transparent Brokerage Model",
@@ -61,52 +62,6 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* Brokerage model */}
-        <section className="w-full py-16 md:py-20 px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground text-balance">
-                Brokerage — Only on Successful Closure
-              </h2>
-              <p className="text-muted-foreground leading-relaxed">
-                Land2Land charges brokerage as a small percentage of the deal value, collected from both sides only
-                once the transaction is complete and registered.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="bg-card border border-border rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <Handshake className="h-6 w-6 text-primary" />
-                </div>
-                <p className="text-4xl font-bold text-primary mb-1">2%</p>
-                <p className="text-sm font-semibold text-foreground mb-2">Seller Brokerage</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Charged on the final deal value upon successful sale and registry.
-                </p>
-              </div>
-              <div className="bg-card border border-border rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <Handshake className="h-6 w-6 text-primary" />
-                </div>
-                <p className="text-4xl font-bold text-primary mb-1">2%</p>
-                <p className="text-sm font-semibold text-foreground mb-2">Buyer Brokerage</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Charged on the final deal value, collected upon deal closure and registry.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-start gap-3 bg-primary/5 border border-primary/20 rounded-xl p-4 max-w-3xl mx-auto">
-              <ShieldCheck className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <p className="text-sm text-foreground/90 leading-relaxed">
-                No brokerage is charged upfront. You only pay once your deal is verified, agreed, and successfully
-                closed at the registry.
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* Seller listing plans */}
         <section className="w-full py-16 md:py-20 px-4 bg-muted/30 border-t border-border">
           <div className="max-w-5xl mx-auto">
@@ -141,14 +96,14 @@ export default function PricingPage() {
               </div>
 
               {/* Premium listing */}
-              <div className="bg-card border-2 border-primary/30 rounded-2xl p-6 relative">
-                <span className="absolute -top-3 left-6 bg-primary text-primary-foreground text-[10px] font-semibold uppercase tracking-wide px-3 py-1 rounded-full">
-                  Premium
-                </span>
-                <p className="text-sm font-semibold text-primary uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <div className="bg-card border-2 border-primary/30 rounded-2xl p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Premium &amp; Subscription Plans
-                </p>
+                    Premium &amp; Subscription Plans
+                  </p>
+                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground">Premium</span>
+                </div>
                 <p className="text-3xl font-bold text-foreground mb-1">
                   Starting ₹999<span className="text-base font-medium text-muted-foreground">+</span>
                 </p>
@@ -170,10 +125,51 @@ export default function PricingPage() {
             </div>
 
             <p className="text-xs text-muted-foreground text-center mt-6">
-              Contact our team for full plan details and pricing tailored to your listing volume.
+              Compare the subscription prices and listing limits in the plan cards below.
             </p>
           </div>
         </section>
+
+        <section className="border-y border-border bg-background px-4 py-16 md:py-20" aria-labelledby="associate-plans-heading">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+              <p className="text-sm font-semibold uppercase tracking-wider text-primary">Associate subscriptions</p>
+              <h2 id="associate-plans-heading" className="text-balance text-2xl font-bold text-foreground md:text-3xl">
+                All Listing Plans
+              </h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Compare pricing, plan validity, and listing quotas before choosing the right subscription.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { name: "Starter", price: "₹999", validity: "1 month", quota: "3 listings" },
+                { name: "Growth", price: "₹2,999", validity: "3 months", quota: "10 listings" },
+                { name: "Pro", price: "₹5,499", validity: "3 months", quota: "20 listings" },
+                { name: "Business", price: "₹12,499", validity: "6 months", quota: "50 listings" },
+                { name: "Premium", price: "₹22,499", validity: "12 months", quota: "100 listings" },
+                { name: "Enterprise", price: "₹49,999", validity: "12 months", quota: "Unlimited listings" },
+              ].map((plan) => (
+                <article key={plan.name} className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
+                  <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
+                  <p className="mt-3 text-3xl font-bold text-primary">{plan.price}</p>
+                  <dl className="mt-5 grid gap-3 border-t border-border pt-4 text-sm">
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-muted-foreground">Validity</dt>
+                      <dd className="font-medium text-foreground">{plan.validity}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-muted-foreground">Listing quota</dt>
+                      <dd className="text-right font-medium text-foreground">{plan.quota}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <ShowcasePlans />
 
         {/* How we help you price land fairly */}
         <section className="w-full py-16 md:py-20 px-4 border-t border-border">

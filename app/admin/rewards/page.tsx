@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import useSWR from "swr"
+import Link from "next/link"
 import { Award, CircleDollarSign, RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

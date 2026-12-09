@@ -45,9 +45,9 @@ export interface User {
 }
 
 export type AgentAccountStatus = "active" | "inactive" | "suspended"
-export type SubscriptionPlanCode = "free" | "basic" | "standard" | "premium" | "business"
+export type SubscriptionPlanCode = "free" | "starter" | "growth" | "pro" | "business" | "premium" | "enterprise" | "basic" | "standard"
 export type SubscriptionPlanStatus = "active" | "inactive"
-export type SubscriptionBillingCycle = "free" | "monthly" | "yearly" | "custom"
+export type SubscriptionBillingCycle = "free" | "monthly" | "quarterly" | "half_yearly" | "yearly" | "custom"
 export type AgentSubscriptionStatus = "active" | "expired" | "superseded" | "cancelled"
 export type SubscriptionPaymentStatus = "pending" | "paid" | "failed" | "refunded"
 
@@ -61,6 +61,13 @@ export interface SubscriptionPlan {
   currency: string
   duration_days: number | null
   publishing_limit: number | null
+  unlimited_listings?: boolean
+  promotion_boost_count?: number
+  promotion_duration_days?: number
+  showcase_credits?: number
+  showcase_enabled?: boolean
+  max_concurrent_promotions?: number | null
+  terms?: string
   benefits: string[]
   status: SubscriptionPlanStatus
   display_order: number
@@ -78,8 +85,15 @@ export interface AgentSubscription {
   plan_code: SubscriptionPlanCode
   plan_name: string
   status: AgentSubscriptionStatus
-  plan_quota: number
+  plan_quota: number | null
   plan_used: number
+  plan_unlimited?: boolean
+  promotion_boost_count?: number
+  promotion_boosts_remaining?: number
+  promotion_duration_days?: number
+  showcase_credits_granted?: number
+  showcase_credits_used?: number
+  showcase_enabled?: boolean
   refund_on_unpublish: boolean
   starts_at: Date | string
   expires_at?: Date | string | null
@@ -126,7 +140,12 @@ export interface AgentSubscriptionPayment {
   currency: string
   status: SubscriptionPaymentStatus
   provider?: string | null
+  provider_order_id?: string | null
+  provider_receipt?: string | null
   provider_reference?: string | null
+  amount_paise?: number
+  idempotency_key?: string
+  failure_reason?: string
   verified_at?: Date | string | null
   verified_by?: string | null
   created_at: Date | string
@@ -137,7 +156,7 @@ export interface AdminActivityLog {
   _id?: string
   actor_id: string
   agent_id?: string
-  entity_type: "agent" | "subscription_plan" | "listing"
+  entity_type: "agent" | "subscription_plan" | "listing" | "showcase"
   entity_id: string
   action: string
   note?: string

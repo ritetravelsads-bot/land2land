@@ -1,4 +1,4 @@
-import type { Db, Document } from "mongodb"
+import type { ClientSession, Db, Document } from "mongodb"
 import { getSafeInternalHref } from "@/lib/safe-internal-href"
 
 export const NOTIFICATIONS_COLLECTION = "notifications"
@@ -12,6 +12,7 @@ export type NotificationType =
   | "buyer_message_received"
   | "buyer_message_reply"
   | "reward_credited"
+  | "welcome_credits_unlocked"
 
 export interface CreateNotificationInput {
   eventId: string
@@ -64,9 +65,10 @@ export async function createUserNotification(
   db: Db,
   userId: string,
   input: CreateNotificationInput,
+  session?: ClientSession,
 ) {
   if (!userId || !input.eventId) return
-  await ensureNotificationIndexes(db)
+  if (!session) await ensureNotificationIndexes(db)
 
   const safeHref = getSafeInternalHref(input.href)
   const notificationId = `${input.type}:${userId}:${input.eventId}`
@@ -84,7 +86,7 @@ export async function createUserNotification(
         read_at: null,
       },
     },
-    { upsert: true },
+    { upsert: true, ...(session ? { session } : {}) },
   )
 }
 
