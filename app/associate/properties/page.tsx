@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { formatPriceToIndian, getPropertyUrl } from "@/lib/utils"
+import { DigitalShowcasesPanel } from "@/components/associate/digital-showcases-panel"
 
 // Resolve a listing's moderation state (legacy listings have no review_status → treat as approved).
 function getReviewStatus(p: any): "pending" | "approved" | "rejected" {
@@ -136,6 +137,8 @@ export default function AssociatePropertiesPage() {
           )
         })}
       </div>
+
+      <DigitalShowcasesPanel listings={properties} />
 
       {/* Properties List */}
       {loading ? (

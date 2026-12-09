@@ -12,9 +12,9 @@ import { Progress } from "@/components/ui/progress"
 interface AgentSubscriptionData {
   agent: { username: string; account_status: string }
   stats: { total_submissions: number; published: number; pending: number; rejected: number; sold: number }
-  subscription: { plan_code: string; plan_name: string; status: string; starts_at: string; expires_at?: string | null; plan_quota: number; plan_used: number } | null
+  subscription: { plan_code: string; plan_name: string; status: string; starts_at: string; expires_at?: string | null; plan_quota: number; plan_used: number; showcase_credits_granted?: number; showcase_credits_used?: number; showcase_enabled?: boolean } | null
   quota: { plan_quota: number; plan_used: number; plan_remaining: number; special_credits_granted: number; special_credits_remaining: number; special_credits_expired: number; special_credits_used: number; total_allowance: number; total_used: number; total_remaining: number }
-  plans: Array<{ _id: string; plan_code: string; name: string; description: string; billing_cycle: string | null; price_amount: number | null; currency: string; duration_days: number | null; publishing_limit: number | null; benefits: string[]; featured: boolean; purchase_enabled: boolean }>
+  plans: Array<{ _id: string; plan_code: string; name: string; description: string; billing_cycle: string | null; price_amount: number | null; currency: string; duration_days: number | null; publishing_limit: number | null; showcase_credits?: number; showcase_enabled?: boolean; benefits: string[]; featured: boolean; purchase_enabled: boolean }>
   subscription_history: Array<Record<string, any>>
   quota_history: Array<Record<string, any>>
   payment_history: Array<Record<string, any>>
@@ -171,10 +171,11 @@ export default function AgentSubscriptionPage() {
           <Badge variant={subscription?.status === "active" ? "default" : "secondary"}>{subscription?.status || "unassigned"}</Badge>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Metric icon={<FileText className="size-4" aria-hidden="true" />} label="Plan allowance" value={data.quota.plan_quota} detail={`${data.quota.plan_used} used · ${data.quota.plan_remaining} left`} />
             <Metric icon={<Wallet className="size-4" aria-hidden="true" />} label="Special credits" value={data.quota.special_credits_remaining} detail={`${data.quota.special_credits_granted} granted · ${data.quota.special_credits_expired} expired`} />
             <Metric icon={<CircleDollarSign className="size-4" aria-hidden="true" />} label="Total available" value={data.quota.total_remaining} detail={`${data.quota.total_used} used of ${data.quota.total_allowance}`} />
+            <Metric icon={<Wallet className="size-4" aria-hidden="true" />} label="Showcase credits" value={Math.max(0, Number(subscription?.showcase_credits_granted || 0) - Number(subscription?.showcase_credits_used || 0))} detail={`${Number(subscription?.showcase_credits_used || 0)} used · ${subscription?.showcase_enabled ? "enabled" : "not enabled"}`} />
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>Publishing quota used</span><span>{usedPercent}%</span></div>
@@ -211,6 +212,7 @@ export default function AgentSubscriptionPage() {
                   <CardContent className="flex flex-col gap-3">
                     <p className="text-xl font-bold">{formatPrice(plan.price_amount, plan.currency, plan.billing_cycle)}</p>
                     <p className="text-sm text-muted-foreground">Publishing allowance: {plan.publishing_limit ?? (plan.plan_code === "free" ? "Set per agent" : "Not configured")}</p>
+                    <p className="text-sm text-muted-foreground">Digital Property Showcases: {plan.showcase_enabled ? Number(plan.showcase_credits || 0) : 0} credits</p>
                     <ul className="flex flex-col gap-1 text-sm text-muted-foreground">{plan.benefits?.length ? plan.benefits.map((benefit) => <li key={benefit}>• {benefit}</li>) : <li>Plan details available from the administrator.</li>}</ul>
                     <Button
                       type="button"

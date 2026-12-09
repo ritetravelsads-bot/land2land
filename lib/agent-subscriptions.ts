@@ -13,174 +13,14 @@ export const SUBSCRIPTION_COLLECTIONS = {
 } as const
 
 export const DEFAULT_PLAN_CATEGORIES = [
-  {
-    plan_code: "free",
-    name: "Free",
-    description: "No-cost plan with a publishing limit assigned individually by an administrator.",
-    billing_cycle: "free",
-    price_amount: 0,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: null,
-    unlimited_listings: false,
-    promotion_boost_count: 0,
-    promotion_duration_days: 0,
-    social_post_count: 0,
-    social_story_count: 0,
-    benefits: [],
-    status: "active",
-    display_order: 0,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "starter",
-    name: "Starter",
-    description: "Start your land business.",
-    billing_cycle: "monthly",
-    price_amount: 999,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: 3,
-    unlimited_listings: false,
-    promotion_boost_count: 1,
-    promotion_duration_days: 1,
-    social_post_count: 0,
-    social_story_count: 0,
-    benefits: ["3 listing entitlements", "1-month validity", "1 homepage promotion boost", "1-day promotion duration", "Standard associate listing management"],
-    status: "active",
-    display_order: 1,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "growth",
-    name: "Growth",
-    description: "Build your listing portfolio.",
-    billing_cycle: "quarterly",
-    price_amount: 2999,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: 10,
-    unlimited_listings: false,
-    promotion_boost_count: 1,
-    promotion_duration_days: 2,
-    social_post_count: 0,
-    social_story_count: 0,
-    benefits: ["10 listing entitlements", "3-month validity", "1 homepage promotion boost", "2-day promotion duration", "Associate dashboard access"],
-    status: "active",
-    display_order: 2,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "pro",
-    name: "Pro",
-    description: "Grow your property reach.",
-    billing_cycle: "quarterly",
-    price_amount: 5499,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: 20,
-    unlimited_listings: false,
-    promotion_boost_count: 2,
-    promotion_duration_days: 3,
-    social_post_count: 0,
-    social_story_count: 0,
-    benefits: ["20 listing entitlements", "3-month validity", "2 homepage promotion boosts", "3 days per promotion", "Priority plan badge where appropriate"],
-    status: "active",
-    display_order: 3,
-    featured: true,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "business",
-    name: "Business",
-    description: "Scale your land business.",
-    billing_cycle: "half_yearly",
-    price_amount: 12499,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: 50,
-    unlimited_listings: false,
-    promotion_boost_count: 3,
-    promotion_duration_days: 5,
-    social_post_count: 1,
-    social_story_count: 0,
-    benefits: ["50 listing entitlements", "6-month validity", "3 homepage promotion boosts", "5 days per promotion", "1 scheduled social-media post or story"],
-    status: "active",
-    display_order: 4,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "premium",
-    name: "Premium",
-    description: "Expand your market reach.",
-    billing_cycle: "yearly",
-    price_amount: 22499,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: 100,
-    unlimited_listings: false,
-    promotion_boost_count: 5,
-    promotion_duration_days: 7,
-    social_post_count: 2,
-    social_story_count: 0,
-    benefits: ["100 listing entitlements", "12-month validity", "5 homepage promotion boosts", "7 days per promotion", "2 scheduled social-media posts or stories"],
-    status: "active",
-    display_order: 5,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  {
-    plan_code: "enterprise",
-    name: "Enterprise",
-    description: "For high-volume associates.",
-    billing_cycle: "yearly",
-    price_amount: 49999,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: null,
-    unlimited_listings: true,
-    promotion_boost_count: 10,
-    promotion_duration_days: 7,
-    social_post_count: 4,
-    social_story_count: 0,
-    benefits: ["Unlimited listing entitlements during the plan term", "12-month validity", "10 homepage promotion boosts", "7 days per promotion", "4 scheduled social-media posts or stories"],
-    status: "active",
-    display_order: 6,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  },
-  ...(["basic", "standard"] as const).map((plan_code, index) => ({
-    plan_code,
-    name: plan_code[0].toUpperCase() + plan_code.slice(1),
-    description: "Legacy plan category retained for existing subscriptions.",
-    billing_cycle: null,
-    price_amount: null,
-    currency: "INR",
-    duration_days: null,
-    publishing_limit: null,
-    unlimited_listings: false,
-    promotion_boost_count: 0,
-    promotion_duration_days: 0,
-    social_post_count: 0,
-    social_story_count: 0,
-    benefits: [] as string[],
-    status: "inactive",
-    display_order: index + 7,
-    featured: false,
-    purchase_enabled: false,
-    refund_on_unpublish: false,
-  })),
+  { plan_code: "free", name: "Free", description: "No-cost plan with a publishing limit assigned individually by an administrator.", billing_cycle: "free", price_amount: 0, currency: "INR", duration_days: null, publishing_limit: null, unlimited_listings: false, promotion_boost_count: 0, promotion_duration_days: 0, showcase_credits: 0, showcase_enabled: false, benefits: [], status: "active", display_order: 0, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "starter", name: "Starter", description: "Start your land business.", billing_cycle: "monthly", price_amount: 999, currency: "INR", duration_days: null, publishing_limit: 3, unlimited_listings: false, promotion_boost_count: 1, promotion_duration_days: 1, showcase_credits: 1, showcase_enabled: true, benefits: ["3 listing entitlements", "1-month validity", "1 homepage promotion boost", "1-day promotion duration", "1 Digital Property Showcase", "Standard associate listing management"], status: "active", display_order: 1, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "growth", name: "Growth", description: "Build your listing portfolio.", billing_cycle: "quarterly", price_amount: 2999, currency: "INR", duration_days: null, publishing_limit: 10, unlimited_listings: false, promotion_boost_count: 1, promotion_duration_days: 2, showcase_credits: 3, showcase_enabled: true, benefits: ["10 listing entitlements", "3-month validity", "1 homepage promotion boost", "2-day promotion duration", "3 Digital Property Showcases", "Associate dashboard access"], status: "active", display_order: 2, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "pro", name: "Pro", description: "Grow your property reach.", billing_cycle: "quarterly", price_amount: 5499, currency: "INR", duration_days: null, publishing_limit: 20, unlimited_listings: false, promotion_boost_count: 2, promotion_duration_days: 3, showcase_credits: 5, showcase_enabled: true, benefits: ["20 listing entitlements", "3-month validity", "2 homepage promotion boosts", "3 days per promotion", "5 Digital Property Showcases", "Priority plan badge where appropriate"], status: "active", display_order: 3, featured: true, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "business", name: "Business", description: "Scale your land business.", billing_cycle: "half_yearly", price_amount: 12499, currency: "INR", duration_days: null, publishing_limit: 50, unlimited_listings: false, promotion_boost_count: 3, promotion_duration_days: 5, showcase_credits: 15, showcase_enabled: true, benefits: ["50 listing entitlements", "6-month validity", "3 homepage promotion boosts", "5 days per promotion", "15 Digital Property Showcases"], status: "active", display_order: 4, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "premium", name: "Premium", description: "Expand your market reach.", billing_cycle: "yearly", price_amount: 22499, currency: "INR", duration_days: null, publishing_limit: 100, unlimited_listings: false, promotion_boost_count: 5, promotion_duration_days: 7, showcase_credits: 30, showcase_enabled: true, benefits: ["100 listing entitlements", "12-month validity", "5 homepage promotion boosts", "7 days per promotion", "30 Digital Property Showcases"], status: "active", display_order: 5, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  { plan_code: "enterprise", name: "Enterprise", description: "For high-volume associates.", billing_cycle: "yearly", price_amount: 49999, currency: "INR", duration_days: null, publishing_limit: null, unlimited_listings: true, promotion_boost_count: 10, promotion_duration_days: 7, showcase_credits: 100, showcase_enabled: true, benefits: ["Unlimited listing entitlements during the plan term", "12-month validity", "10 homepage promotion boosts", "7 days per promotion", "100 Digital Property Showcases"], status: "active", display_order: 6, featured: false, purchase_enabled: false, refund_on_unpublish: false },
+  ...(["basic", "standard"] as const).map((plan_code, index) => ({ plan_code, name: plan_code[0].toUpperCase() + plan_code.slice(1), description: "Legacy plan category retained for existing subscriptions.", billing_cycle: null, price_amount: null, currency: "INR", duration_days: null, publishing_limit: null, unlimited_listings: false, promotion_boost_count: 0, promotion_duration_days: 0, showcase_credits: 0, showcase_enabled: false, benefits: [] as string[], status: "inactive", display_order: index + 7, featured: false, purchase_enabled: false, refund_on_unpublish: false })),
 ]
 
 export class AgentSubscriptionError extends Error {
@@ -260,6 +100,11 @@ export async function ensureAgentSubscriptionIndexes(db: Db) {
         { agent_id: 1, created_at: -1 },
         { name: "agent_admin_activity_history" },
       ),
+      db.collection("showcase_credit_transactions").createIndex({ idempotency_key: 1 }, { unique: true, name: "showcase_credit_idempotency" }),
+      db.collection("showcase_credit_transactions").createIndex({ agent_id: 1, created_at: -1 }, { name: "showcase_credit_history" }),
+      db.collection("digital_showcases").createIndex({ listing_id: 1 }, { unique: true, name: "one_showcase_per_listing" }),
+      db.collection("digital_showcases").createIndex({ slug: 1 }, { unique: true, name: "showcase_slug_unique" }),
+      db.collection("showcase_site_settings").createIndex({ key: 1 }, { unique: true, name: "showcase_settings_key_unique" }),
     ]).then(() => undefined).catch((error) => {
       indexesPromise = null
       throw error
@@ -284,13 +129,26 @@ export async function runAgentTransaction<T>(work: (db: Db, session: ClientSessi
 export async function initializeDefaultPlanCategories(db: Db, actorId: ObjectId) {
   await ensureAgentSubscriptionIndexes(db)
   const now = new Date()
-  await Promise.all(DEFAULT_PLAN_CATEGORIES.map((plan) =>
-    db.collection(SUBSCRIPTION_COLLECTIONS.plans).updateOne(
+  for (const plan of DEFAULT_PLAN_CATEGORIES) {
+    const collection = db.collection(SUBSCRIPTION_COLLECTIONS.plans)
+    await collection.updateOne(
       { plan_code: plan.plan_code },
       { $setOnInsert: { ...plan, created_by: actorId, created_at: now, updated_at: now } },
       { upsert: true },
-    ),
-  ))
+    )
+    const existing = await collection.findOne({ plan_code: plan.plan_code })
+    if (!existing) continue
+    const migration: Record<string, unknown> = {}
+    if (existing.showcase_credits === undefined) migration.showcase_credits = plan.showcase_credits
+    if (existing.showcase_enabled === undefined) migration.showcase_enabled = plan.showcase_enabled
+    if (Array.isArray(existing.benefits) && existing.benefits.some((item: unknown) => typeof item === "string" && /social[- ]media|facebook|instagram|social posts?|social stories?/i.test(item))) {
+      const retained = existing.benefits.filter((item: unknown) => typeof item === "string" && !/social[- ]media|facebook|instagram|social posts?|social stories?/i.test(item))
+      const showcaseCount = existing.showcase_enabled === false ? 0 : Number(existing.showcase_credits ?? plan.showcase_credits ?? 0)
+      if (showcaseCount > 0) retained.push(`${showcaseCount} Digital Property Showcase${showcaseCount === 1 ? "" : "s"}`)
+      migration.benefits = retained
+    }
+    if (Object.keys(migration).length) await collection.updateOne({ _id: existing._id }, { $set: { ...migration, updated_at: now } })
+  }
   return db.collection(SUBSCRIPTION_COLLECTIONS.plans).find({}).sort({ display_order: 1 }).toArray()
 }
 
@@ -306,8 +164,8 @@ export function validatePlanConfiguration(input: Record<string, any>) {
   input.unlimited_listings = input.unlimited_listings === true
   input.promotion_boost_count ??= 0
   input.promotion_duration_days ??= 0
-  input.social_post_count ??= 0
-  input.social_story_count ??= 0
+  input.showcase_credits ??= 0
+  input.showcase_enabled = input.showcase_enabled === true
   input.max_concurrent_promotions ??= null
   if (input.status !== "active" && input.status !== "inactive") throw new AgentSubscriptionError("Plan status must be Active or Inactive.")
   if (typeof input.name !== "string" || !input.name.trim()) throw new AgentSubscriptionError("Plan name is required.")
@@ -315,7 +173,7 @@ export function validatePlanConfiguration(input: Record<string, any>) {
   if (input.price_amount !== null && (!Number.isFinite(Number(input.price_amount)) || Number(input.price_amount) < 0)) throw new AgentSubscriptionError("Plan price must be a non-negative amount.")
   if (input.publishing_limit !== null && (!Number.isInteger(Number(input.publishing_limit)) || Number(input.publishing_limit) < 0)) throw new AgentSubscriptionError("Publishing limit must be a non-negative whole number.")
   if (input.duration_days !== null && (!Number.isInteger(Number(input.duration_days)) || Number(input.duration_days) < 1)) throw new AgentSubscriptionError("Custom duration must be a positive number of days.")
-  for (const field of ["promotion_boost_count", "promotion_duration_days", "social_post_count", "social_story_count"]) {
+  for (const field of ["promotion_boost_count", "promotion_duration_days", "showcase_credits"]) {
     if (!Number.isInteger(Number(input[field])) || Number(input[field]) < 0) throw new AgentSubscriptionError(`${field.replaceAll("_", " ")} must be a non-negative whole number.`)
   }
   if (Number(input.promotion_duration_days) > 7) throw new AgentSubscriptionError("A promotion can last no longer than 7 days.")
@@ -429,7 +287,7 @@ export async function getAgentSubscriptionOverview(db: Db, agentIdValue: unknown
   const paymentHistory = payments.map(({ provider_reference, ...item }) => item)
   const plans = includeHistory ? await db.collection(SUBSCRIPTION_COLLECTIONS.plans)
     .find({ status: "active" })
-    .project({ plan_code: 1, name: 1, description: 1, billing_cycle: 1, price_amount: 1, currency: 1, duration_days: 1, publishing_limit: 1, unlimited_listings: 1, promotion_boost_count: 1, promotion_duration_days: 1, social_post_count: 1, social_story_count: 1, max_concurrent_promotions: 1, benefits: 1, status: 1, display_order: 1, featured: 1, purchase_enabled: 1, terms: 1 })
+    .project({ plan_code: 1, name: 1, description: 1, billing_cycle: 1, price_amount: 1, currency: 1, duration_days: 1, publishing_limit: 1, unlimited_listings: 1, promotion_boost_count: 1, promotion_duration_days: 1, showcase_credits: 1, showcase_enabled: 1, max_concurrent_promotions: 1, benefits: 1, status: 1, display_order: 1, featured: 1, purchase_enabled: 1, terms: 1 })
     .sort({ display_order: 1 })
     .toArray() : []
 
@@ -719,9 +577,9 @@ export async function assignAgentPlan(input: {
       promotion_boost_count: Math.max(0, Number(plan.promotion_boost_count || 0)),
       promotion_boosts_remaining: Math.max(0, Number(plan.promotion_boost_count || 0)),
       promotion_duration_days: Math.min(7, Math.max(0, Number(plan.promotion_duration_days || 0))),
-      social_post_count: Math.max(0, Number(plan.social_post_count || 0)),
-      social_story_count: Math.max(0, Number(plan.social_story_count || 0)),
-      social_entitlements_remaining: Math.max(0, Number(plan.social_post_count || 0)) + Math.max(0, Number(plan.social_story_count || 0)),
+      showcase_credits_granted: plan.showcase_enabled === true ? Math.max(0, Number(plan.showcase_credits || 0)) : 0,
+      showcase_credits_used: 0,
+      showcase_enabled: plan.showcase_enabled === true,
       refund_on_unpublish: plan.refund_on_unpublish === true,
       status: "active",
       starts_at: start,
@@ -733,6 +591,19 @@ export async function assignAgentPlan(input: {
     }
     const inserted = await db.collection(SUBSCRIPTION_COLLECTIONS.subscriptions).insertOne(subscriptionDoc, { session })
     const subscriptionId = inserted.insertedId
+    const showcaseGrant = Math.max(0, Number(subscriptionDoc.showcase_credits_granted || 0))
+    if (showcaseGrant > 0) {
+      await db.collection("showcase_credit_transactions").insertOne({
+        agent_id: agentId,
+        subscription_id: subscriptionId,
+        showcase_id: null,
+        source: paymentId ? "subscription_payment" : "admin_assignment",
+        type: "grant",
+        amount: showcaseGrant,
+        idempotency_key: `showcase-grant:${subscriptionId.toHexString()}`,
+        created_at: now,
+      }, { session })
+    }
 
     if (paymentId) {
       const paymentUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(

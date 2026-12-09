@@ -64,8 +64,8 @@ export interface SubscriptionPlan {
   unlimited_listings?: boolean
   promotion_boost_count?: number
   promotion_duration_days?: number
-  social_post_count?: number
-  social_story_count?: number
+  showcase_credits?: number
+  showcase_enabled?: boolean
   max_concurrent_promotions?: number | null
   terms?: string
   benefits: string[]
@@ -91,9 +91,9 @@ export interface AgentSubscription {
   promotion_boost_count?: number
   promotion_boosts_remaining?: number
   promotion_duration_days?: number
-  social_post_count?: number
-  social_story_count?: number
-  social_entitlements_remaining?: number
+  showcase_credits_granted?: number
+  showcase_credits_used?: number
+  showcase_enabled?: boolean
   refund_on_unpublish: boolean
   starts_at: Date | string
   expires_at?: Date | string | null
@@ -156,7 +156,7 @@ export interface AdminActivityLog {
   _id?: string
   actor_id: string
   agent_id?: string
-  entity_type: "agent" | "subscription_plan" | "listing"
+  entity_type: "agent" | "subscription_plan" | "listing" | "showcase"
   entity_id: string
   action: string
   note?: string

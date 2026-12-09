@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Handshake, Sparkles, Check, ShieldCheck, ArrowRight, Phone, MapPin, TrendingUp, FileText, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { generateWebPageSchema } from "@/lib/schema-markup-generator"
+import { ShowcasePlans } from "@/components/pricing/showcase-plans"
 
 export const metadata: Metadata = {
   title: "Pricing & Fees | Land2Land's Transparent Brokerage Model",
@@ -174,6 +175,8 @@ export default function PricingPage() {
             </p>
           </div>
         </section>
+
+        <ShowcasePlans />
 
         {/* How we help you price land fairly */}
         <section className="w-full py-16 md:py-20 px-4 border-t border-border">

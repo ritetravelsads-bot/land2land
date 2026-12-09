@@ -37,6 +37,7 @@ import {
   ShieldCheck,
   Star,
   Wallet,
+  PanelsTopLeft,
 } from "lucide-react"
 
 type UserRole = "admin" | "associate" | "builder" | "buyer" | "customer"
@@ -74,6 +75,7 @@ const getNavConfig = (role: UserRole): NavSection[] => {
             { href: "/admin/users", label: "Users", icon: Users },
             { href: "/admin/agents", label: "Agent Management", icon: Users },
             { href: "/admin/subscription-plans", label: "Plan Management", icon: Wallet },
+            { href: "/admin/showcases", label: "Digital Showcases", icon: PanelsTopLeft },
             { href: "/admin/tickets", label: "Support Tickets", icon: MessageSquare },
             { href: "/admin/messages", label: "Buyer Messages", icon: MessageCircle },
             { href: "/admin/contacts", label: "Contacts", icon: MessageCircle },
