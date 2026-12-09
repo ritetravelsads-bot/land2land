@@ -2,20 +2,37 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
+import { Content } from "v0-cms/react"
 import { BackToGuides, Breadcrumbs, GuideHero, OfficialPortalNote } from "@/components/guides/guide-ui"
+import { cms } from "@/lib/cms"
 import { getPolicyBySlug, getStateBySlug, INDIAN_STATES, LAND_POLICY_GUIDES } from "@/lib/land-guides"
 
 type RouteParams = { params: Promise<{ state: string; policy: string }> }
 
-export function generateStaticParams() {
-  return INDIAN_STATES.flatMap((state) => LAND_POLICY_GUIDES.map((policy) => ({ state: state.slug, policy: policy.slug })))
+export async function generateStaticParams() {
+  const articles = await cms.getEntries("guides")
+  return [
+    ...INDIAN_STATES.flatMap((state) => LAND_POLICY_GUIDES.map((policy) => ({ state: state.slug, policy: policy.slug }))),
+    ...articles.filter((article) => article.data.status === "published").map((article) => ({ state: "haryana", policy: article.slug })),
+  ]
 }
 
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const { state: stateSlug, policy: policySlug } = await params
   const state = getStateBySlug(stateSlug)
+  if (!state) return { title: "Land Guide | Land2Land" }
+  if (state.slug === "haryana") {
+    const article = await cms.getEntry("guides", policySlug)
+    if (article?.data.status === "published") {
+      return {
+        title: `${article.title} | Land2Land`,
+        description: article.data.description,
+        alternates: { canonical: `https://land2land.com/guides/${state.slug}/${article.slug}` },
+      }
+    }
+  }
   const policy = getPolicyBySlug(policySlug)
-  if (!state || !policy) return { title: "Land Guide | Land2Land" }
+  if (!policy) return { title: "Land Guide | Land2Land" }
   return {
     title: `${policy.title} in ${state.name} | Land2Land`,
     description: `${policy.summary} Review what to verify for a land parcel in ${state.name}.`,
@@ -26,8 +43,29 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
 export default async function LandPolicyDetailPage({ params }: RouteParams) {
   const { state: stateSlug, policy: policySlug } = await params
   const state = getStateBySlug(stateSlug)
+  if (!state) notFound()
+  if (state.slug === "haryana") {
+    const article = await cms.getEntry("guides", policySlug)
+    if (article?.data.status === "published") {
+      return (
+        <main className="min-h-screen bg-background">
+          <GuideHero eyebrow="Haryana · land article" title={article.title} description={article.data.description ?? "A practical guide to researching land in Haryana."} />
+          <Breadcrumbs items={[{ label: "Land guides", href: "/guides" }, { label: state.name, href: `/guides/${state.slug}` }, { label: article.title }]} />
+          <article className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:px-6 md:py-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0">
+              <BackToGuides href={`/guides/${state.slug}`} label={`All ${state.name} guides`} />
+              <div className="guide-article-content mt-6 min-w-0 rounded-2xl border border-border bg-card p-5 shadow-sm md:p-8">
+                <Content markdown={article.body} />
+              </div>
+            </div>
+            <div className="flex flex-col gap-5 lg:pt-1"><OfficialPortalNote stateSlug={state.slug} stateName={state.name} /></div>
+          </article>
+        </main>
+      )
+    }
+  }
   const policy = getPolicyBySlug(policySlug)
-  if (!state || !policy) notFound()
+  if (!policy) notFound()
 
   return (
     <main className="min-h-screen bg-background">
