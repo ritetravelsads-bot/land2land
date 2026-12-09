@@ -59,7 +59,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="space-y-1">
-        <label htmlFor="email" className="text-xs font-medium text-foreground">
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
           Email
         </label>
         <Input
@@ -70,12 +70,12 @@ export default function LoginForm() {
           value={formData.email}
           onChange={handleChange}
           required
-          className="h-8 text-xs"
+          className="h-11 text-sm"
         />
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="password" className="text-xs font-medium text-foreground">
+        <label htmlFor="password" className="text-sm font-medium text-foreground">
           Password
         </label>
         <Input
@@ -86,14 +86,14 @@ export default function LoginForm() {
           value={formData.password}
           onChange={handleChange}
           required
-          className="h-8 text-xs"
+          className="h-11 text-sm"
         />
       </div>
 
       {error && <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{error}</p>}
       {googleError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{googleError}</p>}
 
-      <Button type="submit" disabled={loading} className="w-full h-8 text-xs">
+      <Button type="submit" disabled={loading} className="w-full h-11 text-sm">
         {loading ? "Signing in..." : "Sign In"}
       </Button>
 

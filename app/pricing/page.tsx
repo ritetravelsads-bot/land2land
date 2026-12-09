@@ -96,14 +96,14 @@ export default function PricingPage() {
               </div>
 
               {/* Premium listing */}
-              <div className="bg-card border-2 border-primary/30 rounded-2xl p-6 relative">
-                <span className="absolute -top-3 left-6 bg-primary text-primary-foreground text-[10px] font-semibold uppercase tracking-wide px-3 py-1 rounded-full">
-                  Premium
-                </span>
-                <p className="text-sm font-semibold text-primary uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <div className="bg-card border-2 border-primary/30 rounded-2xl p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Premium &amp; Subscription Plans
-                </p>
+                    Premium &amp; Subscription Plans
+                  </p>
+                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground">Premium</span>
+                </div>
                 <p className="text-3xl font-bold text-foreground mb-1">
                   Starting ₹999<span className="text-base font-medium text-muted-foreground">+</span>
                 </p>
@@ -125,8 +125,47 @@ export default function PricingPage() {
             </div>
 
             <p className="text-xs text-muted-foreground text-center mt-6">
-              Contact our team for full plan details and pricing tailored to your listing volume.
+              Compare the subscription prices and listing limits in the plan cards below.
             </p>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-background px-4 py-16 md:py-20" aria-labelledby="associate-plans-heading">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+              <p className="text-sm font-semibold uppercase tracking-wider text-primary">Associate subscriptions</p>
+              <h2 id="associate-plans-heading" className="text-balance text-2xl font-bold text-foreground md:text-3xl">
+                All Listing Plans
+              </h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Compare pricing, plan validity, and listing quotas before choosing the right subscription.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { name: "Starter", price: "₹999", validity: "1 month", quota: "3 listings" },
+                { name: "Growth", price: "₹2,999", validity: "3 months", quota: "10 listings" },
+                { name: "Pro", price: "₹5,499", validity: "3 months", quota: "20 listings" },
+                { name: "Business", price: "₹12,499", validity: "6 months", quota: "50 listings" },
+                { name: "Premium", price: "₹22,499", validity: "12 months", quota: "100 listings" },
+                { name: "Enterprise", price: "₹49,999", validity: "12 months", quota: "Unlimited listings" },
+              ].map((plan) => (
+                <article key={plan.name} className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
+                  <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
+                  <p className="mt-3 text-3xl font-bold text-primary">{plan.price}</p>
+                  <dl className="mt-5 grid gap-3 border-t border-border pt-4 text-sm">
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-muted-foreground">Validity</dt>
+                      <dd className="font-medium text-foreground">{plan.validity}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-muted-foreground">Listing quota</dt>
+                      <dd className="text-right font-medium text-foreground">{plan.quota}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
