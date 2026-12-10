@@ -38,6 +38,7 @@ import {
   Star,
   Wallet,
   PanelsTopLeft,
+  House,
 } from "lucide-react"
 
 type UserRole = "admin" | "associate" | "builder" | "buyer" | "customer"
@@ -64,7 +65,10 @@ const getNavConfig = (role: UserRole): NavSection[] => {
       return [
         {
           title: "Main",
-          items: [{ href: "/admin/dashboard", label: "Dashboard", icon: Home }],
+          items: [
+            { href: "/", label: "Home", icon: House },
+            { href: "/admin/dashboard", label: "Dashboard", icon: Home },
+          ],
         },
         {
           title: "Management",
@@ -117,6 +121,7 @@ const getNavConfig = (role: UserRole): NavSection[] => {
         {
           title: "Main",
           items: [
+            { href: "/", label: "Home", icon: House },
             { href: "/associate/dashboard", label: "Dashboard", icon: Home },
             { href: "/associate/properties", label: "Properties", icon: Package },
             { href: "/associate/leads", label: "Leads", icon: Users },
@@ -154,6 +159,7 @@ const getNavConfig = (role: UserRole): NavSection[] => {
         {
           title: "Main",
           items: [
+            { href: "/", label: "Home", icon: House },
             { href: "/buyer", label: "Dashboard", icon: Home },
             { href: "/buyer/saved-properties", label: "Saved Properties", icon: Heart },
             { href: "/buyer/inquiries", label: "Inquiries", icon: FileText },

@@ -16,7 +16,6 @@ import {
   BarChart3,
   Settings,
   CircleDollarSign,
-  Star,
   Menu,
   X,
   ClipboardList,
@@ -51,9 +50,9 @@ function getNavItems(userRole: UserRole): NavItem[] {
     case "associate":
       return [
         { label: "Dashboard", href: "/associate/dashboard", icon: LayoutDashboard },
-        { label: "Tasks & Points", href: "/associate/rewards", icon: CircleDollarSign },
+        { label: "Points", href: "/associate/rewards", icon: CircleDollarSign },
         { label: "Add", href: "/associate/properties/new", icon: Plus, isFab: true },
-        { label: "Reviews", href: "/associate/reviews", icon: Star },
+        { label: "Leads", href: "/associate/leads", icon: Users },
       ]
 
     case "builder":
