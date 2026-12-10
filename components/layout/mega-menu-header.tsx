@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, LogOut, User, ChevronDown, Map, TrendingUp, Search } from "lucide-react"
+import { Menu, X, LogOut, User, ChevronDown, Map, TrendingUp, Search, BookOpen, Calculator } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import HeaderSearch from "./header-search"
+
 import { LAND_TYPE_LIST } from "@/lib/land-types-content"
 
 interface CurrentUser {
@@ -153,17 +153,19 @@ export default function MegaMenuHeader() {
             </Link>
 
             <Link
-              href="/properties"
-              className="px-2.5 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] transition-colors"
+              href="/guides"
+              className="px-2.5 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] transition-colors flex items-center gap-1 whitespace-nowrap"
             >
-              Buy
+              <BookOpen className="h-4 w-4" />
+              State Guides
             </Link>
 
             <Link
-              href="/sell"
-              className="px-2.5 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] transition-colors"
+              href="/bigha-to-acre"
+              className="px-2.5 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] transition-colors flex items-center gap-1 whitespace-nowrap"
             >
-              Sell
+              <Calculator className="h-4 w-4" />
+              Bigha to Acre
             </Link>
 
             <Link
@@ -202,10 +204,6 @@ export default function MegaMenuHeader() {
             </Link>
           </div>
 
-          {/* Desktop Search */}
-          <div className="hidden xl:block relative flex-1 max-w-md mx-4">
-            <HeaderSearch />
-          </div>
 
           {/* Desktop Auth - Locked minimum width so it doesn't shift other elements when it loads */}
           <div className="hidden lg:flex items-center gap-1.5 shrink-0 justify-end">
@@ -308,11 +306,6 @@ export default function MegaMenuHeader() {
           className="mobile-navigation lg:hidden border-t border-gray-200 bg-white fixed left-0 right-0 bottom-0 top-16 z-40 overflow-y-auto"
         >
           <div className="flex flex-col gap-1 px-4 py-3">
-            {/* Mobile Search Bar */}
-            <div className="mb-3">
-              <HeaderSearch />
-            </div>
-
             <Link
               href="/"
               className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] hover:bg-gray-50 rounded transition-colors"
@@ -321,17 +314,17 @@ export default function MegaMenuHeader() {
             </Link>
 
             <Link
-              href="/properties"
+              href="/guides"
               className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] hover:bg-gray-50 rounded transition-colors"
             >
-              Buy
+              State Guides
             </Link>
 
             <Link
-              href="/sell"
+              href="/bigha-to-acre"
               className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#125007] hover:bg-gray-50 rounded transition-colors"
             >
-              Sell
+              Bigha to Acre Converter
             </Link>
 
             <Link

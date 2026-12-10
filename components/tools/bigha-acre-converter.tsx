@@ -20,12 +20,6 @@ const REGIONS = [
   { id: "custom", name: "Custom local measure", unit: "Enter your local sq ft value", sqftMin: 0, sqftMax: 0, acreUnit: "Enter local reference", note: "Use the conversion confirmed for your parcel" },
 ] as const
 
-const EXAMPLES = [
-  { amount: "1 bigha", 14400: "0.3306 acres", 27225: "0.625 acres", 17424: "0.4 acres" },
-  { amount: "25 bigha", 14400: "8.2645 acres", 27225: "15.625 acres", 17424: "10 acres" },
-  { amount: "40 bigha", 14400: "13.2231 acres", 27225: "25 acres", 17424: "16 acres" },
-] as const
-
 function formatAcres(value: number) {
   return value.toLocaleString("en-IN", { maximumFractionDigits: 4 })
 }
@@ -56,7 +50,7 @@ export default function BighaAcreConverter() {
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Land measurement tool</p>
-            <h1 id="converter-heading" className="mt-3 text-balance text-4xl font-bold tracking-tight text-foreground md:text-5xl">Bigha to Acre Converter</h1>
+            <h1 id="converter-heading" className="mt-3 text-balance text-4xl font-bold tracking-tight text-foreground md:text-5xl">Convert Bigha to Acre: Guide and Examples</h1>
             <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">Convert bigha to acres using a regional land-measurement reference. Choose the local convention for your parcel, or enter a custom square-foot value.</p>
             <aside className="mt-7 rounded-xl border border-border bg-muted/40 p-4">
               <p className="text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Bigha is not a fixed national unit.</strong> The supplied reference lists different sizes across states and even two conventions in Rajasthan. Treat these as documented reference values, not a substitute for the measurement recorded by the local revenue authority.</p>
@@ -96,46 +90,6 @@ export default function BighaAcreConverter() {
         </div>
       </section>
 
-      <section aria-labelledby="regional-reference-heading" className="mx-auto max-w-6xl px-4 pb-10 md:px-6 md:pb-14">
-        <div className="mb-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Reference table</p>
-          <h2 id="regional-reference-heading" className="mt-2 text-2xl font-bold text-foreground md:text-3xl">Bigha sizes by state and convention</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">The figures and local sub-units below follow the supplied conversion guide. Where a range is shown, the result remains a range until the parcel&apos;s local standard is confirmed.</p>
-        </div>
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <caption className="sr-only">Bigha reference sizes, local units per acre, approximate acres per bigha, and local notes by region</caption>
-            <thead className="bg-muted text-foreground"><tr><th scope="col" className="px-4 py-3 font-semibold">State or convention</th><th scope="col" className="px-4 py-3 font-semibold">1 acre in local units</th><th scope="col" className="px-4 py-3 font-semibold">1 bigha (sq ft)</th><th scope="col" className="px-4 py-3 font-semibold">Approx. acres</th><th scope="col" className="px-4 py-3 font-semibold">Local reference</th></tr></thead>
-            <tbody>
-              {REGIONS.filter((region) => region.id !== "custom").map((region) => (
-                <tr key={region.id} className="border-t border-border">
-                  <th scope="row" className="px-4 py-3 font-medium text-foreground">{region.name}</th>
-                  <td className="px-4 py-3 text-muted-foreground">{region.acreUnit}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{region.sqftMin === region.sqftMax ? region.sqftMin.toLocaleString("en-IN") : `${region.sqftMin.toLocaleString("en-IN")}–${region.sqftMax.toLocaleString("en-IN")}`}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{formatAcres(region.sqftMin / SQFT_PER_ACRE)}{region.sqftMin !== region.sqftMax ? `–${formatAcres(region.sqftMax / SQFT_PER_ACRE)}` : ""}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{region.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">1 acre = 43,560 square feet. Conversion references are approximate and can differ by district, village, and land record. Verify the exact local measurement before using a result in a transaction.</p>
-      </section>
-
-      <section aria-labelledby="conversion-examples-heading" className="mx-auto max-w-6xl px-4 pb-14 md:px-6 md:pb-20">
-        <div className="mb-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Worked examples</p>
-          <h2 id="conversion-examples-heading" className="mt-2 text-2xl font-bold text-foreground md:text-3xl">Example conversions</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">These examples show why the selected local square-foot factor matters. The same bigha quantity can produce different acre totals under different conventions.</p>
-        </div>
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <caption className="sr-only">Example bigha-to-acre conversions for three documented local sizes</caption>
-            <thead className="bg-muted text-foreground"><tr><th scope="col" className="px-4 py-3 font-semibold">Quantity</th><th scope="col" className="px-4 py-3 font-semibold">14,400 sq ft/bigha</th><th scope="col" className="px-4 py-3 font-semibold">27,225 sq ft/bigha</th><th scope="col" className="px-4 py-3 font-semibold">17,424 sq ft/bigha</th></tr></thead>
-            <tbody>{EXAMPLES.map((example) => <tr key={example.amount} className="border-t border-border"><th scope="row" className="px-4 py-3 font-medium text-foreground">{example.amount}</th><td className="px-4 py-3 text-muted-foreground">{example[14400]}</td><td className="px-4 py-3 text-muted-foreground">{example[27225]}</td><td className="px-4 py-3 text-muted-foreground">{example[17424]}</td></tr>)}</tbody>
-          </table>
-        </div>
-      </section>
     </div>
   )
 }
