@@ -78,12 +78,22 @@ export async function POST(request: Request) {
         plan: { name: plan.name, description: plan.description || "Land2Land associate subscription" },
         prefill: { name: user.username || "", email: user.email || "", contact: user.phone_number || "" },
       })
-    } catch {
+    } catch (error) {
       await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
         { _id: paymentInsert.insertedId, status: "pending" },
         { $set: { status: "failed", failure_reason: "order_creation_failed", updated_at: new Date() } },
       )
-      console.error("[agent/subscription/checkout] Razorpay order creation failed.")
+      const providerError = error && typeof error === "object" ? error as {
+        statusCode?: unknown
+        code?: unknown
+        error?: { code?: unknown } | null
+      } : null
+      const providerCode = providerError?.error?.code ?? providerError?.code
+      console.error("[agent/subscription/checkout] Razorpay order creation failed.", {
+        errorName: error instanceof Error ? error.name : "unknown",
+        statusCode: typeof providerError?.statusCode === "number" ? providerError.statusCode : null,
+        providerCode: typeof providerCode === "string" && /^[A-Z0-9_]{1,64}$/.test(providerCode) ? providerCode : null,
+      })
       return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 })
     }
   } catch {
