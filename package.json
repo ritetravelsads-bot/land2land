@@ -90,6 +90,7 @@
     "nodemailer": "^8.0.2",
     "pdfkit": "^0.21.0",
     "qrcode": "^1.5.4",
+    "razorpay": "^2.9.8",
     "react": "^19",
     "react-day-picker": "9.8.0",
     "react-dom": "^19",
