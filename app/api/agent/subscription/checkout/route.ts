@@ -37,9 +37,10 @@ export async function POST(request: Request) {
     }
 
     const price = Number(plan.price_amount)
+    const currency = typeof plan.currency === "string" ? plan.currency : "INR"
     const amountPaise = Math.round(price * 100)
-    if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0 || Math.abs(amountPaise / 100 - price) > 0.000001) {
-      return NextResponse.json({ error: "The plan price is invalid for payment." }, { status: 400 })
+    if (currency !== "INR" || !Number.isSafeInteger(amountPaise) || amountPaise < 100 || Math.abs(amountPaise / 100 - price) > 0.000001) {
+      return NextResponse.json({ error: "The plan price or currency is invalid for payment." }, { status: 400 })
     }
 
     const now = new Date()
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
     try {
       const order = await createRazorpayOrder({
         amountPaise,
-        currency: plan.currency || "INR",
+        currency,
         receipt,
         notes: { associate_id: user._id.toHexString(), plan_code: planCode, payment_record_id: paymentInsert.insertedId.toHexString() },
       })
@@ -77,16 +78,16 @@ export async function POST(request: Request) {
         plan: { name: plan.name, description: plan.description || "Land2Land associate subscription" },
         prefill: { name: user.username || "", email: user.email || "", contact: user.phone_number || "" },
       })
-    } catch (error) {
+    } catch {
       await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
         { _id: paymentInsert.insertedId, status: "pending" },
         { $set: { status: "failed", failure_reason: "order_creation_failed", updated_at: new Date() } },
       )
-      console.error("[agent/subscription/checkout] Razorpay order creation failed:", error)
+      console.error("[agent/subscription/checkout] Razorpay order creation failed.")
       return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 })
     }
-  } catch (error) {
-    console.error("[agent/subscription/checkout] Failed to create payment order:", error)
+  } catch {
+    console.error("[agent/subscription/checkout] Failed to create payment order.")
     return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 500 })
   }
 }

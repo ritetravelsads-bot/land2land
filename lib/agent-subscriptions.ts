@@ -615,6 +615,8 @@ export async function assignAgentPlan(input: {
           status: "paid",
           subscription_id: subscriptionId,
           provider_reference: input.providerReference,
+          provider_payment_id: input.providerReference,
+          provider_payment_status: "captured",
           verified_at: now,
           verified_by: "razorpay_signature_and_api",
           updated_at: now,

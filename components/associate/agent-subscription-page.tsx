@@ -115,7 +115,10 @@ export default function AgentSubscriptionPage() {
             setCheckoutPlanCode(null)
           }
         },
-        modal: { ondismiss: () => setCheckoutPlanCode(null) },
+        modal: { ondismiss: () => {
+          setCheckoutMessage({ type: "error", text: "Checkout was closed. No subscription was activated; you can safely try again." })
+          setCheckoutPlanCode(null)
+        } },
       })
       checkout.on("payment.failed", (event) => {
         setCheckoutMessage({ type: "error", text: event.error?.description || "Payment failed. You can try again." })
