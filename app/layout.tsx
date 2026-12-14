@@ -110,18 +110,12 @@ export default async function RootLayout({
   return (
     <html lang="en" className={isMedianApp ? "bg-white median-app" : "bg-white"}>
       <head>
-        <Script
-          id="google-tag-manager-data-layer"
-          strategy="beforeInteractive"
+        <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('js', new Date());`,
           }}
         />
-        <Script
-          id="google-tag-manager"
-          strategy="beforeInteractive"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-M567H7WM"
-        />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M567H7WM" />
         <link rel="preconnect" href="https://hebbkx1anhila5yf.public.blob.vercel-storage.com" crossOrigin="anonymous" />
         <link
           rel="preload"
