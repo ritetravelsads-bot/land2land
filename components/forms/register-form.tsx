@@ -212,7 +212,7 @@ export default function RegisterForm() {
       </div>
 
       {error && <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{error}</p>}
-      {googleError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{googleError}</p>}
+      {googleError && <p role="alert" className="text-xs text-red-600 bg-red-50 p-2 rounded">{googleError}</p>}
 
       <Button type="submit" disabled={loading} className="w-full h-8 text-xs">
         {loading ? "Creating account..." : "Create Account"}
@@ -229,6 +229,7 @@ export default function RegisterForm() {
 
       <GoogleSignInButton 
         mode="register" 
+        disabled={!termsAccepted}
         userType={formData.user_type as "customer" | "associate"}
         onError={(err) => {
           setGoogleError(err)

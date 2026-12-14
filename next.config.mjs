@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Firebase web API keys identify the project and are intended to be public.
+  env: {
+    NEXT_PUBLIC_FIREBASE_API_KEY: process.env.apiKey,
+  },
   // Enable gzip/brotli compression for all responses (fixes Lighthouse "text compression" audit)
   compress: true,
   typescript: {
