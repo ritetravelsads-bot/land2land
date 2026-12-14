@@ -96,8 +96,17 @@ export async function POST(request: Request) {
       })
       return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 })
     }
-  } catch {
-    console.error("[agent/subscription/checkout] Failed to create payment order.")
+  } catch (error) {
+    const failure = error && typeof error === "object" ? error as {
+      code?: unknown
+      statusCode?: unknown
+    } : null
+    const errorCode = failure?.code
+    console.error("[agent/subscription/checkout] Failed to create payment order.", {
+      errorName: error instanceof Error ? error.name : "unknown",
+      errorCode: typeof errorCode === "number" || (typeof errorCode === "string" && /^[A-Z0-9_]{1,64}$/.test(errorCode)) ? errorCode : null,
+      statusCode: typeof failure?.statusCode === "number" ? failure.statusCode : null,
+    })
     return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 500 })
   }
 }
