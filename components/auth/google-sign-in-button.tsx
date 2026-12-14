@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { signInWithPopup } from "firebase/auth"
-import { auth, googleProvider, isFirebaseConfigured } from "@/lib/firebase"
+import { isFirebaseConfigured } from "@/lib/firebase"
+import { dashboardPathFor, socialSignIn } from "@/lib/social-auth"
 import { Button } from "@/components/ui/button"
 
 interface GoogleSignInButtonProps {
@@ -11,6 +10,7 @@ interface GoogleSignInButtonProps {
   userType?: "customer" | "associate"
   onSuccess?: () => void
   onError?: (error: string) => void
+  disabled?: boolean
 }
 
 export default function GoogleSignInButton({
@@ -18,8 +18,8 @@ export default function GoogleSignInButton({
   userType = "customer",
   onSuccess,
   onError,
+  disabled = false,
 }: GoogleSignInButtonProps) {
-  const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   // If Firebase is not configured, render a disabled button
@@ -44,56 +44,16 @@ export default function GoogleSignInButton({
   }
 
   const handleGoogleSignIn = async () => {
+    if (disabled || loading) return
     setLoading(true)
-    
+
     try {
-      // Sign in with Google using Firebase
-      const result = await signInWithPopup(auth!, googleProvider!)
-      const user = result.user
-      
-      // Get the ID token to verify on the server
-      const idToken = await user.getIdToken()
-      
-      // Send user data to our API to save/verify in MongoDB
-      const response = await fetch("/api/auth/google", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          idToken,
-          email: user.email,
-          displayName: user.displayName,
-          photoURL: user.photoURL,
-          uid: user.uid,
-          userType: mode === "register" ? userType : undefined,
-        }),
-      })
-      
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || "Google sign-in failed")
-      }
-      
-      const data = await response.json()
-      
-      if (onSuccess) {
-        onSuccess()
-      }
-      
-      // Redirect based on user type
-      if (data.user.user_type === "associate") {
-        router.push("/associate/dashboard")
-      } else if (data.user.user_type === "admin") {
-        router.push("/admin/dashboard")
-      } else {
-        router.push("/dashboard")
-      }
+      const user = await socialSignIn("google", mode === "register" ? userType : undefined)
+      onSuccess?.()
+      window.location.assign(dashboardPathFor(user.user_type))
     } catch (error) {
-      console.error("Google sign-in error:", error)
       const errorMessage = error instanceof Error ? error.message : "Google sign-in failed"
-      if (onError) {
-        onError(errorMessage)
-      }
+      onError?.(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -104,7 +64,8 @@ export default function GoogleSignInButton({
       type="button"
       variant="outline"
       onClick={handleGoogleSignIn}
-      disabled={loading}
+      disabled={loading || disabled}
+      aria-busy={loading}
       className="w-full h-9 text-xs flex items-center justify-center gap-2"
     >
       {loading ? (

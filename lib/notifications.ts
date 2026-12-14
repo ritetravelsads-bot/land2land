@@ -13,6 +13,13 @@ export type NotificationType =
   | "buyer_message_reply"
   | "reward_credited"
   | "welcome_credits_unlocked"
+  | "showcase_submitted"
+  | "showcase_approved"
+  | "showcase_changes_requested"
+  | "showcase_rejected"
+  | "showcase_suspended"
+  | "showcase_reactivated"
+  | "showcase_archived"
 
 export interface CreateNotificationInput {
   eventId: string
