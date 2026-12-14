@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const planCode = typeof body?.planCode === "string" ? body.planCode.trim() : ""
-    if (!/^(starter|growth|pro|business|premium|enterprise)$/.test(planCode)) {
+    if (!/^(starter|growth|pro|business|premium|enterprise|basic|standard)$/.test(planCode)) {
       return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 })
     }
 
