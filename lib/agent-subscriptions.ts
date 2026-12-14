@@ -104,6 +104,9 @@ export async function ensureAgentSubscriptionIndexes(db: Db) {
       db.collection("showcase_credit_transactions").createIndex({ agent_id: 1, created_at: -1 }, { name: "showcase_credit_history" }),
       db.collection("digital_showcases").createIndex({ listing_id: 1 }, { unique: true, name: "one_showcase_per_listing" }),
       db.collection("digital_showcases").createIndex({ slug: 1 }, { unique: true, name: "showcase_slug_unique" }),
+      db.collection("digital_showcases").createIndex({ status: 1, submitted_at: -1, created_at: -1 }, { name: "showcase_admin_queue" }),
+      db.collection("digital_showcases").createIndex({ agent_id: 1, created_at: -1 }, { name: "showcase_associate_history" }),
+      db.collection("digital_showcases").createIndex({ subscription_id: 1, credit_reserved: 1 }, { name: "showcase_reserved_entitlements" }),
       db.collection("showcase_site_settings").createIndex({ key: 1 }, { unique: true, name: "showcase_settings_key_unique" }),
     ]).then(() => undefined).catch((error) => {
       indexesPromise = null

@@ -12,5 +12,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!data || typeof data.showcase.qr_code_data_url !== "string") return NextResponse.json({ error: "Showcase not found." }, { status: 404 })
   const base64 = data.showcase.qr_code_data_url.split(",")[1]
   if (!base64) return NextResponse.json({ error: "QR code unavailable." }, { status: 404 })
-  return new NextResponse(Buffer.from(base64, "base64"), { headers: { "Content-Type": "image/png", "Content-Disposition": `attachment; filename="land2land-showcase-${slug}-qr.png"`, "Cache-Control": "public, max-age=300" } })
+  return new NextResponse(Buffer.from(base64, "base64"), { headers: { "Content-Type": "image/png", "Content-Disposition": `attachment; filename="land2land-showcase-${slug}-qr.png"`, "Cache-Control": "no-store" } })
 }

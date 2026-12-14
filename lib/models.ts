@@ -1,3 +1,5 @@
+import type { ObjectId } from "mongodb"
+
 // Database collection names
 // Land2Land marketplace: "properties" -> "listings", "developers" -> "sellers".
 // Old keys (PROPERTIES/DEVELOPERS) are kept as aliases so existing code keeps
@@ -24,6 +26,7 @@ export const COLLECTIONS = {
   AGENT_QUOTA_TRANSACTIONS: "agent_quota_transactions",
   AGENT_SUBSCRIPTION_PAYMENTS: "agent_subscription_payments",
   ADMIN_ACTIVITY_LOGS: "admin_activity_logs",
+  DIGITAL_SHOWCASES: "digital_showcases",
 }
 
 // User types
@@ -93,6 +96,7 @@ export interface AgentSubscription {
   promotion_duration_days?: number
   showcase_credits_granted?: number
   showcase_credits_used?: number
+  showcase_credits_reserved?: number
   showcase_enabled?: boolean
   refund_on_unpublish: boolean
   starts_at: Date | string
@@ -101,6 +105,34 @@ export interface AgentSubscription {
   admin_notes?: string
   created_at: Date | string
   updated_at: Date | string
+}
+
+export type DigitalShowcaseStatus = "draft" | "pending_review" | "changes_requested" | "published" | "rejected" | "suspended" | "archived" | "active"
+
+export interface DigitalShowcase {
+  _id?: ObjectId | string
+  slug: string
+  agent_id: ObjectId | string
+  listing_id: ObjectId | string
+  subscription_id: ObjectId | string
+  status: DigitalShowcaseStatus
+  title_override?: string
+  description_override?: string
+  credit_reserved?: boolean
+  credit_consumed?: boolean
+  qr_code_data_url?: string
+  created_at: Date | string
+  updated_at: Date | string
+  submitted_at?: Date | string
+  reviewed_at?: Date | string
+  reviewed_by?: ObjectId | string
+  published_at?: Date | string
+  suspended_at?: Date | string
+  archived_at?: Date | string
+  associate_feedback?: string
+  admin_reason?: string
+  review_history?: Array<{ status: string; actor_id?: ObjectId | string; note?: string; created_at: Date | string }>
+  admin_notes?: Array<{ author_id: ObjectId | string; note: string; created_at: Date | string }>
 }
 
 export interface AgentCreditLot {
