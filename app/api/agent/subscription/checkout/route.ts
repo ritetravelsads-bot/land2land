@@ -43,6 +43,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The plan price or currency is invalid for payment." }, { status: 400 })
     }
 
+    // provider_order_unique is a sparse unique index: sparse skips only missing fields, so stored nulls collide.
+    // Clear legacy nulls and leave the field absent until Razorpay returns an order ID.
+    await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateMany(
+      { provider_order_id: { $type: "null" } },
+      { $unset: { provider_order_id: "" } },
+    )
+
     const now = new Date()
     const paymentInsert = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).insertOne({
       agent_id: user._id,
@@ -53,7 +60,6 @@ export async function POST(request: Request) {
       currency: plan.currency || "INR",
       amount_paise: amountPaise,
       provider: "razorpay",
-      provider_order_id: null,
       status: "pending",
       idempotency_key: randomUUID(),
       created_at: now,

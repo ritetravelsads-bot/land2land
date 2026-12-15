@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import useSWR from "swr"
-import { Phone, ShieldCheck, MessageSquare, BarChart2, Calendar, Search, Loader2, MessageCircle } from "lucide-react"
+import { ShieldCheck, MessageSquare, BarChart2, Calendar, Search, Loader2, ListChecks, BadgeCheck } from "lucide-react"
 import Header from "@/components/layout/header"
 import Footer from "@/components/layout/footer"
 import { UserAvatar } from "@/components/ui/user-avatar"
@@ -14,6 +14,8 @@ interface Associate {
   profile_picture: string | null
   verified: boolean
   joined: string | null
+  total_listings: number
+  total_sold: number
 }
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -149,30 +151,22 @@ export default function FindAssociatePage() {
                     </div>
 
                     <div className="mt-auto space-y-3">
-                      {associate.phone ? (
-                        <div className="grid grid-cols-2 gap-3">
-                          <a
-                            href={`tel:9205190063`}
-                            className="flex items-center justify-center gap-2 bg-[#125007] hover:bg-[#1d3610] text-white px-4 py-2.5 rounded-lg font-semibold transition-colors"
-                          >
-                            <Phone className="w-4 h-4" />
-                            Call
-                          </a>
-                          <a
-                            href="https://wa.me/919205190063"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-2 border-2 border-[#125007] text-[#125007] hover:bg-green-50 px-4 py-2.5 rounded-lg font-semibold transition-colors"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                            Chat
-                          </a>
+                      <dl className="grid grid-cols-2 gap-3">
+                        <div className="rounded-lg bg-green-50 px-4 py-3 text-center">
+                          <dt className="flex items-center justify-center gap-1.5 text-xs font-medium text-gray-600">
+                            <ListChecks className="w-3.5 h-3.5" aria-hidden="true" />
+                            Total listings
+                          </dt>
+                          <dd className="mt-1 text-2xl font-bold text-[#125007]">{associate.total_listings}</dd>
                         </div>
-                      ) : (
-                        <div className="text-center text-sm text-gray-500 py-2.5 border border-dashed border-gray-300 rounded-lg">
-                          Contact details not available
+                        <div className="rounded-lg bg-green-50 px-4 py-3 text-center">
+                          <dt className="flex items-center justify-center gap-1.5 text-xs font-medium text-gray-600">
+                            <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                            Total sold
+                          </dt>
+                          <dd className="mt-1 text-2xl font-bold text-[#125007]">{associate.total_sold}</dd>
                         </div>
-                      )}
+                      </dl>
                     </div>
                   </div>
                 </div>

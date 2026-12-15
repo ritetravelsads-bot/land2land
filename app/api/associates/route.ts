@@ -23,8 +23,41 @@ export async function GET() {
       .sort({ is_verified: -1, created_at: -1, date_joined: -1 })
       .toArray()
 
+    const stats = await db
+      .collection("listings")
+      .aggregate([
+        { $match: { associate: { $exists: true, $ne: null } } },
+        {
+          $group: {
+            _id: { $toString: "$associate" },
+            listings: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $eq: [{ $ifNull: ["$review_status", "approved"] }, "approved"] },
+                      { $not: [{ $in: [{ $ifNull: ["$status", "available"] }, ["sold", "reserved"]] }] },
+                      { $not: [{ $in: [{ $ifNull: ["$availability_status", "available"] }, ["sold", "reserved"]] }] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+            sold: {
+              $sum: { $cond: [{ $or: [{ $eq: ["$status", "sold"] }, { $eq: ["$availability_status", "sold"] }] }, 1, 0] },
+            },
+          },
+        },
+      ])
+      .toArray()
+    const statsById = new Map(stats.map((s) => [String(s._id), s]))
+
     const serialized = associates.map((a) => ({
       id: a._id.toString(),
+      total_listings: statsById.get(a._id.toString())?.listings ?? 0,
+      total_sold: statsById.get(a._id.toString())?.sold ?? 0,
       name: a.username || "Associate",
       phone: a.phone_number || null,
       profile_picture: a.profile_picture || null,
