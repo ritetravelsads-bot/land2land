@@ -34,9 +34,11 @@ async function checkApplicationHealth() {
 export default function OfflineConnectionScreen({
   active = true,
   overlay = false,
+  onRecovered,
 }: {
   active?: boolean
   overlay?: boolean
+  onRecovered?: () => void
 }) {
   const [checking, setChecking] = useState(true)
   const [heading, setHeading] = useState("Checking your connection")
@@ -62,7 +64,7 @@ export default function OfflineConnectionScreen({
       if (!healthy) throw new Error("server")
 
       if (overlay) {
-        window.location.reload()
+        onRecovered?.()
       } else {
         window.location.replace(getReturnPath())
       }
@@ -86,7 +88,7 @@ export default function OfflineConnectionScreen({
         window.setTimeout(() => void recover(), 0)
       }
     }
-  }, [])
+  }, [overlay, onRecovered])
 
   useEffect(() => {
     if (!active) return

@@ -1,13 +1,21 @@
 import type { Metadata } from "next"
 import RegisterForm from "@/components/forms/register-form"
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { getCurrentUser } from "@/lib/auth"
+import { dashboardPathFor } from "@/lib/dashboard-path"
 
 export const metadata: Metadata = {
   title: "Create Account | Land2Land",
   description: "Join Land2Land to buy, sell, or invest in land properties. Create your account to get started.",
 }
 
-export default function RegisterPage() {
+export const dynamic = "force-dynamic"
+
+export default async function RegisterPage() {
+  const user = await getCurrentUser()
+  if (user) redirect(dashboardPathFor(user.user_type))
+
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-12 median-auth-page">
         <div className="w-full max-w-sm">
