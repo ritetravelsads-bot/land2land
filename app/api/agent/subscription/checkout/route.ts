@@ -7,49 +7,141 @@ import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
+export const runtime = "nodejs"
+
+function safeErrorDetails(error: unknown, credentials: ReturnType<typeof getRazorpayCredentials>) {
+  const providerError = error && typeof error === "object" ? error as {
+    code?: unknown
+    statusCode?: unknown
+    error?: { code?: unknown } | null
+  } : null
+  const providerCode = providerError?.error?.code ?? providerError?.code
+  return {
+    errorName: error instanceof Error ? error.name : "unknown",
+    errorCode: typeof providerCode === "string" && /^[A-Z0-9_]{1,64}$/.test(providerCode) ? providerCode : null,
+    statusCode: typeof providerError?.statusCode === "number" ? providerError.statusCode : null,
+    stack: error instanceof Error ? redactStack(error.stack || error.message, credentials) : null,
+  }
+}
+
+function redactStack(stack: string, credentials: ReturnType<typeof getRazorpayCredentials>) {
+  let sanitized = stack
+  for (const secret of [credentials?.keyId, credentials?.keySecret, process.env.RAZORPAY_WEBHOOK_SECRET?.trim()]) {
+    if (secret) sanitized = sanitized.replaceAll(secret, "[REDACTED]")
+  }
+  return sanitized
+    .replace(/(mongodb(?:\+srv)?:\/\/)[^\s/@:]+:[^\s/@]+@/gi, "$1[REDACTED]@")
+    .replace(/\bBearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+    .replace(/((?:secret|password|token)\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,]+)/gi, "$1[REDACTED]")
+}
+
+function logCheckout(event: string, details: Record<string, unknown>) {
+  console.info("[agent/subscription/checkout]", { event, ...details })
+}
+
+function logUnexpectedFailure(stage: string, requestId: string, error: unknown, credentials: ReturnType<typeof getRazorpayCredentials>) {
+  console.error("[agent/subscription/checkout]", {
+    event: "checkout_failed",
+    requestId,
+    stage,
+    ...safeErrorDetails(error, credentials),
+  })
+}
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser()
-  if (!user || user.user_type !== "associate") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-  const credentials = getRazorpayCredentials()
-  if (!credentials) {
-    return NextResponse.json({ error: "Online payments are not configured yet. Add the Razorpay keys to the server environment." }, { status: 503 })
-  }
+  const requestId = randomUUID()
+  let stage = "authentication"
+  let associateId: string | null = null
+  let planCode: string | null = null
+  let paymentId: string | null = null
+  let credentials: ReturnType<typeof getRazorpayCredentials> = null
+
+  logCheckout("checkout_request_received", { requestId })
 
   try {
-    const body = await request.json()
-    const planCode = typeof body?.planCode === "string" ? body.planCode.trim() : ""
-    if (!/^(starter|growth|pro|business|premium|enterprise|basic|standard)$/.test(planCode)) {
-      return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 })
+    const user = await getCurrentUser()
+    if (!user || user.user_type !== "associate") {
+      logCheckout("authentication_failed", { requestId })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+    associateId = user._id.toHexString()
+    logCheckout("associate_authenticated", { requestId, associateId })
+
+    credentials = getRazorpayCredentials()
+    logCheckout("credentials_checked", {
+      requestId,
+      keyIdPresent: Boolean(credentials?.keyId),
+      keySecretPresent: Boolean(credentials?.keySecret),
+    })
+    if (!credentials) {
+      return NextResponse.json({ error: "Online payments are not configured yet. Contact support." }, { status: 503 })
     }
 
+    stage = "request_validation"
+    let body: Record<string, unknown>
+    try {
+      const parsed: unknown = await request.json()
+      body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {}
+    } catch {
+      logCheckout("request_validation_failed", { requestId, reason: "invalid_json" })
+      return NextResponse.json({ error: "Checkout request must contain valid JSON." }, { status: 400 })
+    }
+    planCode = typeof body.planCode === "string" ? body.planCode.trim() : ""
+    if (!/^(starter|growth|pro|business|premium|enterprise|basic|standard)$/.test(planCode)) {
+      logCheckout("request_validation_failed", { requestId, planCode: planCode || null, reason: "unsupported_plan_code" })
+      return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 })
+    }
+    logCheckout("request_validated", { requestId, planCode })
+
+    stage = "database_connection"
     const db = await getDatabase()
+    stage = "subscription_indexes"
     await ensureAgentSubscriptionIndexes(db)
+
+    stage = "plan_lookup"
     const plan = await db.collection(SUBSCRIPTION_COLLECTIONS.plans).findOne({
       plan_code: planCode,
       status: "active",
       purchase_enabled: true,
     })
-    if (!plan || !Number.isFinite(Number(plan.price_amount)) || Number(plan.price_amount) <= 0) {
+    if (!plan) {
+      logCheckout("plan_validation_failed", { requestId, planCode, reason: "not_active_or_purchase_disabled" })
       return NextResponse.json({ error: "This plan is not currently available for online purchase." }, { status: 400 })
     }
 
     const price = Number(plan.price_amount)
     const currency = typeof plan.currency === "string" ? plan.currency : "INR"
     const amountPaise = Math.round(price * 100)
-    if (currency !== "INR" || !Number.isSafeInteger(amountPaise) || amountPaise < 100 || Math.abs(amountPaise / 100 - price) > 0.000001) {
-      return NextResponse.json({ error: "The plan price or currency is invalid for payment." }, { status: 400 })
+    const supportedCycles = ["monthly", "quarterly", "half_yearly", "yearly", "custom"]
+    const validQuota = plan.unlimited_listings === true
+      || (Number.isSafeInteger(Number(plan.publishing_limit)) && Number(plan.publishing_limit) >= 0)
+    const validDuration = plan.billing_cycle === "custom"
+      ? Number.isSafeInteger(Number(plan.duration_days)) && Number(plan.duration_days) > 0
+      : supportedCycles.includes(plan.billing_cycle)
+        && (plan.duration_days == null || (Number.isSafeInteger(Number(plan.duration_days)) && Number(plan.duration_days) > 0))
+    const validPrice = Number.isFinite(price) && price > 0
+      && Number.isSafeInteger(amountPaise) && amountPaise >= 100
+      && Math.abs(amountPaise / 100 - price) <= 0.000001
+    if (!validPrice || currency !== "INR" || !validQuota || !validDuration) {
+      logCheckout("plan_validation_failed", {
+        requestId,
+        planCode,
+        validPrice,
+        validCurrency: currency === "INR",
+        validQuota,
+        validDuration,
+      })
+      return NextResponse.json({ error: "The plan price, currency, quota, or duration is not configured for payment." }, { status: 400 })
     }
+    logCheckout("plan_validated", { requestId, planCode, amountPaise, currency })
 
-    // provider_order_unique is a sparse unique index: sparse skips only missing fields, so stored nulls collide.
-    // Clear legacy nulls and leave the field absent until Razorpay returns an order ID.
+    stage = "legacy_order_cleanup"
     await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateMany(
       { provider_order_id: { $type: "null" } },
       { $unset: { provider_order_id: "" } },
     )
 
+    stage = "pending_payment_creation"
     const now = new Date()
     const paymentInsert = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).insertOne({
       agent_id: user._id,
@@ -57,7 +149,7 @@ export async function POST(request: Request) {
       plan_code: plan.plan_code,
       plan_name: plan.name,
       amount: price,
-      currency: plan.currency || "INR",
+      currency,
       amount_paise: amountPaise,
       provider: "razorpay",
       status: "pending",
@@ -65,54 +157,89 @@ export async function POST(request: Request) {
       created_at: now,
       updated_at: now,
     })
-    const receipt = `l2l_${paymentInsert.insertedId.toHexString()}`
+    paymentId = paymentInsert.insertedId.toHexString()
+    const receipt = `l2l_${paymentId}`
+    logCheckout("pending_payment_created", { requestId, associateId, planCode, paymentRecordId: paymentId })
 
+    stage = "razorpay_order_creation"
+    let order: Awaited<ReturnType<typeof createRazorpayOrder>>
     try {
-      const order = await createRazorpayOrder({
+      logCheckout("razorpay_order_request_started", { requestId, paymentRecordId: paymentId, amountPaise, currency })
+      order = await createRazorpayOrder({
         amountPaise,
         currency,
         receipt,
-        notes: { associate_id: user._id.toHexString(), plan_code: planCode, payment_record_id: paymentInsert.insertedId.toHexString() },
+        notes: { associate_id: associateId, plan_code: planCode, payment_record_id: paymentId },
       })
-      await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+      logCheckout("razorpay_order_created", {
+        requestId,
+        paymentRecordId: paymentId,
+        razorpayOrderId: order.id,
+        amountPaise: order.amount,
+        currency: order.currency,
+      })
+    } catch (orderError) {
+      logCheckout("razorpay_order_creation_failed", {
+        requestId,
+        paymentRecordId: paymentId,
+        ...safeErrorDetails(orderError, credentials),
+      })
+      try {
+        const failureUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+          { _id: paymentInsert.insertedId, agent_id: user._id, status: "pending" },
+          { $set: { status: "failed", failure_reason: "order_creation_failed", updated_at: new Date() } },
+        )
+        logCheckout("pending_payment_marked_failed", {
+          requestId,
+          paymentRecordId: paymentId,
+          matchedCount: failureUpdate.matchedCount,
+          modifiedCount: failureUpdate.modifiedCount,
+        })
+      } catch (paymentUpdateError) {
+        logUnexpectedFailure("mark_payment_failed_after_order_error", requestId, paymentUpdateError, credentials)
+      }
+      return NextResponse.json({ error: "Razorpay could not create a payment order. Please try again later." }, { status: 502 })
+    }
+
+    stage = "provider_order_persistence"
+    try {
+      const orderUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
         { _id: paymentInsert.insertedId, agent_id: user._id, status: "pending" },
         { $set: { provider_order_id: order.id, provider_receipt: receipt, updated_at: new Date() } },
       )
-      return NextResponse.json({
-        keyId: credentials.keyId,
-        order: { id: order.id, amount: order.amount, currency: order.currency },
-        plan: { name: plan.name, description: plan.description || "Land2Land associate subscription" },
-        prefill: { name: user.username || "", email: user.email || "", contact: user.phone_number || "" },
-      })
-    } catch (error) {
-      await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
-        { _id: paymentInsert.insertedId, status: "pending" },
-        { $set: { status: "failed", failure_reason: "order_creation_failed", updated_at: new Date() } },
-      )
-      const providerError = error && typeof error === "object" ? error as {
-        statusCode?: unknown
-        code?: unknown
-        error?: { code?: unknown } | null
-      } : null
-      const providerCode = providerError?.error?.code ?? providerError?.code
-      console.error("[agent/subscription/checkout] Razorpay order creation failed.", {
-        errorName: error instanceof Error ? error.name : "unknown",
-        statusCode: typeof providerError?.statusCode === "number" ? providerError.statusCode : null,
-        providerCode: typeof providerCode === "string" && /^[A-Z0-9_]{1,64}$/.test(providerCode) ? providerCode : null,
-      })
-      return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 })
+      if (orderUpdate.matchedCount !== 1) {
+        throw new Error("Pending payment record was not available to store the Razorpay order ID.")
+      }
+      logCheckout("provider_order_persisted", { requestId, paymentRecordId: paymentId, razorpayOrderId: order.id })
+    } catch (persistenceError) {
+      logUnexpectedFailure(stage, requestId, persistenceError, credentials)
+      try {
+        const failureUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
+          { _id: paymentInsert.insertedId, status: "pending" },
+          { $set: { status: "failed", failure_reason: "order_persistence_failed", updated_at: new Date() } },
+        )
+        logCheckout("payment_cleanup_after_order_persistence_failure", {
+          requestId,
+          paymentRecordId: paymentId,
+          razorpayOrderId: order.id,
+          matchedCount: failureUpdate.matchedCount,
+          modifiedCount: failureUpdate.modifiedCount,
+        })
+      } catch (cleanupError) {
+        logUnexpectedFailure("cleanup_after_order_persistence_failure", requestId, cleanupError, credentials)
+      }
+      return NextResponse.json({ error: "The payment order was created but could not be saved. Please contact support before retrying." }, { status: 500 })
     }
-  } catch (error) {
-    const failure = error && typeof error === "object" ? error as {
-      code?: unknown
-      statusCode?: unknown
-    } : null
-    const errorCode = failure?.code
-    console.error("[agent/subscription/checkout] Failed to create payment order.", {
-      errorName: error instanceof Error ? error.name : "unknown",
-      errorCode: typeof errorCode === "number" || (typeof errorCode === "string" && /^[A-Z0-9_]{1,64}$/.test(errorCode)) ? errorCode : null,
-      statusCode: typeof failure?.statusCode === "number" ? failure.statusCode : null,
+
+    logCheckout("checkout_ready", { requestId, paymentRecordId: paymentId, razorpayOrderId: order.id })
+    return NextResponse.json({
+      keyId: credentials.keyId,
+      order: { id: order.id, amount: order.amount, currency: order.currency },
+      plan: { name: plan.name, description: plan.description || "Land2Land associate subscription" },
+      prefill: { name: user.username || "", email: user.email || "", contact: user.phone_number || "" },
     })
-    return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 500 })
+  } catch (error) {
+    logUnexpectedFailure(stage, requestId, error, credentials)
+    return NextResponse.json({ error: "Checkout could not be completed because of a server error. Please try again or contact support." }, { status: 500 })
   }
 }

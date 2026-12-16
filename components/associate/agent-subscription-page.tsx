@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import useSWR, { mutate } from "swr"
 import { CalendarClock, CircleDollarSign, FileText, ShieldCheck, Wallet } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -70,11 +70,14 @@ function loadRazorpayCheckout() {
 }
 
 export default function AgentSubscriptionPage() {
+  const checkoutLock = useRef(false)
   const [checkoutPlanCode, setCheckoutPlanCode] = useState<string | null>(null)
   const [checkoutMessage, setCheckoutMessage] = useState<{ type: "error" | "success"; text: string } | null>(null)
   const { data, error, isLoading } = useSWR<AgentSubscriptionData>("/api/agent/subscription", fetcher)
 
   async function startCheckout(planCode: string) {
+    if (checkoutLock.current) return
+    checkoutLock.current = true
     setCheckoutPlanCode(planCode)
     setCheckoutMessage(null)
     try {
@@ -84,8 +87,35 @@ export default function AgentSubscriptionPage() {
         credentials: "include",
         body: JSON.stringify({ planCode }),
       })
-      const orderData = await orderResponse.json()
-      if (!orderResponse.ok) throw new Error(orderData.error || "Could not start checkout.")
+      const orderData = await orderResponse.json().catch(() => null) as {
+        error?: unknown
+        keyId?: unknown
+        order?: { id?: unknown; amount?: unknown; currency?: unknown }
+        plan?: { name?: unknown }
+        prefill?: Record<string, string>
+      } | null
+      if (!orderResponse.ok) {
+        const fallbackMessages: Record<number, string> = {
+          400: "The selected plan is invalid or unavailable for purchase.",
+          401: "Your session has expired. Sign in again before starting checkout.",
+          500: "Checkout could not be completed because of a server error. Please try again or contact support.",
+          502: "Razorpay could not create a payment order. Please try again later.",
+          503: "Online payments are not configured. Please contact support.",
+        }
+        const message = typeof orderData?.error === "string" && orderData.error.trim()
+          ? orderData.error
+          : fallbackMessages[orderResponse.status] || "Could not start checkout. Please try again."
+        throw new Error(message)
+      }
+      if (
+        typeof orderData?.keyId !== "string" || !orderData.keyId
+        || typeof orderData.order?.id !== "string" || !/^order_[A-Za-z0-9]+$/.test(orderData.order.id)
+        || typeof orderData.order.amount !== "number" || !Number.isSafeInteger(orderData.order.amount) || orderData.order.amount < 100
+        || orderData.order.currency !== "INR"
+        || typeof orderData.plan?.name !== "string"
+      ) {
+        throw new Error("The payment server returned an invalid order. Please contact support before retrying.")
+      }
       await loadRazorpayCheckout()
       if (!window.Razorpay) throw new Error("Razorpay checkout is unavailable in this browser.")
 
@@ -105,28 +135,34 @@ export default function AgentSubscriptionPage() {
               credentials: "include",
               body: JSON.stringify(paymentResponse),
             })
-            const verifyData = await verifyResponse.json()
-            if (!verifyResponse.ok) throw new Error(verifyData.error || "Payment verification failed.")
+            const verifyData = await verifyResponse.json().catch(() => null) as { error?: unknown } | null
+            if (!verifyResponse.ok) {
+              throw new Error(typeof verifyData?.error === "string" ? verifyData.error : "Payment verification failed. Contact support before trying to pay again.")
+            }
             setCheckoutMessage({ type: "success", text: "Payment verified and your subscription is active." })
             await mutate("/api/agent/subscription")
           } catch (verifyError) {
             setCheckoutMessage({ type: "error", text: verifyError instanceof Error ? verifyError.message : "Payment verification failed." })
           } finally {
+            checkoutLock.current = false
             setCheckoutPlanCode(null)
           }
         },
         modal: { ondismiss: () => {
           setCheckoutMessage({ type: "error", text: "Checkout was closed. No subscription was activated; you can safely try again." })
+          checkoutLock.current = false
           setCheckoutPlanCode(null)
         } },
       })
       checkout.on("payment.failed", (event) => {
         setCheckoutMessage({ type: "error", text: event.error?.description || "Payment failed. You can try again." })
+        checkoutLock.current = false
         setCheckoutPlanCode(null)
       })
       checkout.open()
     } catch (checkoutError) {
       setCheckoutMessage({ type: "error", text: checkoutError instanceof Error ? checkoutError.message : "Could not start checkout." })
+      checkoutLock.current = false
       setCheckoutPlanCode(null)
     }
   }

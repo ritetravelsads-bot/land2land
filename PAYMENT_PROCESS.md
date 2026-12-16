@@ -94,7 +94,7 @@ Shared authentication and MongoDB infrastructure are used by these routes throug
 
 **Request:** JSON `{ "planCode": "..." }`. The server accepts only `starter`, `growth`, `pro`, `business`, `premium`, `enterprise`, and legacy `basic`/`standard` codes. The selected plan must exist, be `active`, have `purchase_enabled === true`, and have a finite price greater than zero.
 
-**Price checks:** price and currency are read from MongoDB, not from the browser. Currency must be `INR`. Price is converted to paise with `Math.round(price * 100)` and must be a safe integer of at least 100 paise, with no rounding discrepancy.
+**Price and entitlement checks:** price and currency are read from MongoDB, not from the browser. Currency must be `INR`. Price is converted to paise with `Math.round(price * 100)` and must be a safe integer of at least 100 paise, with no rounding discrepancy. A paid plan must also have a supported billing cycle and either a valid non-negative publishing quota or unlimited listings; custom cycles require a positive whole-number duration.
 
 **Writes and response:** before calling Razorpay, the handler inserts a `pending` record in `agent_subscription_payments` with associate, plan, amount, currency, generated UUID idempotency key, and timestamps. It creates a receipt based on the local payment record ID and sends associate/plan/payment-record IDs in Razorpay order notes. On success it stores the unique provider order ID and returns `{ keyId, order: { id, amount, currency }, plan, prefill }`.
 
@@ -102,9 +102,11 @@ Shared authentication and MongoDB infrastructure are used by these routes throug
 
 - `401`: missing session or user is not an associate.
 - `503`: `RAZORPAY_KEY_ID` or `RAZORPAY_KEY_SECRET` is missing.
-- `400`: malformed/unsupported plan code; plan inactive/not purchase-enabled/not found; invalid plan price or unsupported currency.
-- `502`: Razorpay order creation failed; the pending local payment is changed to `failed` with `failure_reason: "order_creation_failed"`.
-- `500`: other request/database failure; generic error returned. Logs include limited error metadata, not credentials.
+- `400`: malformed/unsupported plan code; plan inactive/not purchase-enabled/not found; invalid plan price, currency, quota, or duration.
+- `502`: Razorpay's order-creation request fails; the pending local payment is changed to `failed` with `failure_reason: "order_creation_failed"`.
+- `500`: a database or unexpected failure occurs, including failure to persist an order ID after Razorpay successfully created it. Such a response advises contacting support before retrying.
+
+The handler emits structured server logs for request/authentication, credential presence (booleans only), plan validation, pending record creation, Razorpay order request/result, provider HTTP status/safe error code, and order-ID persistence. Unexpected internal errors include a redacted stack. No key/webhook secrets, card data, or associate contact details are logged. If marking a payment failed also errors, that failure is logged separately and does not replace the original provider failure.
 
 Before inserting a new order, the route unsets legacy `null` values for `provider_order_id` because the sparse unique index still treats explicit null values as indexed values. Each checkout attempt creates a new local payment record and a new UUID; the UUID is stored for audit but this route does not reuse an earlier checkout on retry.
 
