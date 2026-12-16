@@ -13,15 +13,29 @@ function safeErrorDetails(error: unknown, credentials: ReturnType<typeof getRazo
   const providerError = error && typeof error === "object" ? error as {
     code?: unknown
     statusCode?: unknown
-    error?: { code?: unknown } | null
+    description?: unknown
+    error?: { code?: unknown; description?: unknown; field?: unknown } | null
   } : null
   const providerCode = providerError?.error?.code ?? providerError?.code
+  const providerDescription = providerError?.error?.description ?? providerError?.description
+  const providerField = providerError?.error?.field
   return {
     errorName: error instanceof Error ? error.name : "unknown",
     errorCode: typeof providerCode === "string" && /^[A-Z0-9_]{1,64}$/.test(providerCode) ? providerCode : null,
     statusCode: typeof providerError?.statusCode === "number" ? providerError.statusCode : null,
+    providerField: typeof providerField === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(providerField) ? providerField : null,
+    providerDescription: safeProviderDescription(providerDescription, credentials),
     stack: error instanceof Error ? redactStack(error.stack || error.message, credentials) : null,
   }
+}
+
+function safeProviderDescription(value: unknown, credentials: ReturnType<typeof getRazorpayCredentials>) {
+  if (typeof value !== "string") return null
+  return redactStack(value, credentials)
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+    .replace(/\b[a-f\d]{24}\b/gi, "[REDACTED_ID]")
+    .replace(/\b\+?\d[\d\s().-]{7,}\d\b/g, "[REDACTED_PHONE]")
+    .slice(0, 500)
 }
 
 function redactStack(stack: string, credentials: ReturnType<typeof getRazorpayCredentials>) {
