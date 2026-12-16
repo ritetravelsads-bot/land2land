@@ -3,14 +3,14 @@ import { NextResponse } from "next/server"
 import { getDatabase } from "@/lib/mongodb"
 import { ensureAgentSubscriptionIndexes, SUBSCRIPTION_COLLECTIONS } from "@/lib/agent-subscriptions"
 import { fulfillRazorpaySubscriptionPayment } from "@/lib/razorpay-fulfillment"
-import { verifyRazorpayWebhookSignature } from "@/lib/razorpay"
+import { getRazorpayWebhookSecret, verifyRazorpayWebhookSignature } from "@/lib/razorpay"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 export const runtime = "nodejs"
 
 export async function POST(request: Request) {
-  if (!process.env.RAZORPAY_WEBHOOK_SECRET?.trim()) {
+  if (!getRazorpayWebhookSecret()) {
     return NextResponse.json({ error: "Webhook verification is not configured." }, { status: 503 })
   }
   const signature = request.headers.get("x-razorpay-signature") || ""

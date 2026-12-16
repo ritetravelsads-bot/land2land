@@ -1,11 +1,35 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 import Razorpay from "razorpay"
 
+type RazorpayMode = "test" | "live"
+
+function getRazorpayMode(): RazorpayMode | null {
+  const configuredMode = process.env.RAZORPAY_MODE?.trim().toLowerCase()
+  if (configuredMode === "test" || configuredMode === "live") return configuredMode
+  if (configuredMode) return null
+
+  if (process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+    return "test"
+  }
+  return "live"
+}
+
 export function getRazorpayCredentials() {
-  const keyId = process.env.RAZORPAY_KEY_ID?.trim()
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim()
-  if (!keyId || !keySecret) return null
+  const mode = getRazorpayMode()
+  if (!mode) return null
+
+  const keyId = (mode === "test" ? process.env.RAZORPAY_KEY_ID_2 : process.env.RAZORPAY_KEY_ID)?.trim()
+  const keySecret = (mode === "test" ? process.env.RAZORPAY_KEY_SECRET_2 : process.env.RAZORPAY_KEY_SECRET)?.trim()
+  const expectedPrefix = mode === "test" ? "rzp_test_" : "rzp_live_"
+  if (!keyId || !keySecret || !keyId.startsWith(expectedPrefix)) return null
   return { keyId, keySecret }
+}
+
+export function getRazorpayWebhookSecret() {
+  const mode = getRazorpayMode()
+  if (!mode) return undefined
+  const secret = (mode === "test" ? process.env.RAZORPAY_WEBHOOK_SECRET_2 : process.env.RAZORPAY_WEBHOOK_SECRET)?.trim()
+  return secret || undefined
 }
 
 function getRazorpayClient() {
@@ -51,5 +75,5 @@ export function verifyRazorpayCheckoutSignature(orderId: string, paymentId: stri
 }
 
 export function verifyRazorpayWebhookSignature(rawBody: string, signature: string) {
-  return safeHexHmac(process.env.RAZORPAY_WEBHOOK_SECRET?.trim(), rawBody, signature)
+  return safeHexHmac(getRazorpayWebhookSecret(), rawBody, signature)
 }

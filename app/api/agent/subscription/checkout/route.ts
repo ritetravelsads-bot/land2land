@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { getDatabase } from "@/lib/mongodb"
 import { ensureAgentSubscriptionIndexes, SUBSCRIPTION_COLLECTIONS } from "@/lib/agent-subscriptions"
-import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay"
+import { createRazorpayOrder, getRazorpayCredentials, getRazorpayWebhookSecret } from "@/lib/razorpay"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -40,7 +40,7 @@ function safeProviderDescription(value: unknown, credentials: ReturnType<typeof 
 
 function redactStack(stack: string, credentials: ReturnType<typeof getRazorpayCredentials>) {
   let sanitized = stack
-  for (const secret of [credentials?.keyId, credentials?.keySecret, process.env.RAZORPAY_WEBHOOK_SECRET?.trim()]) {
+  for (const secret of [credentials?.keyId, credentials?.keySecret, getRazorpayWebhookSecret()]) {
     if (secret) sanitized = sanitized.replaceAll(secret, "[REDACTED]")
   }
   return sanitized
