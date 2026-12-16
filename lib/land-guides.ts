@@ -14,7 +14,9 @@ export const INDIAN_STATES = [
   { name: "Gujarat", slug: "gujarat", image: "/images/state-guides/gujarat.png" },
   { name: "Tamil Nadu", slug: "tamil-nadu", image: "/images/state-guides/tamil-nadu.png" },
   { name: "Haryana", slug: "haryana", image: "/images/state-guides/haryana.png" },
+  { name: "Bihar", slug: "bihar", image: "/images/state-guides/bihar.png" },
   { name: "Punjab", slug: "punjab", image: "/images/state-guides/punjab.png" },
+
   { name: "Uttar Pradesh", slug: "uttar-pradesh", image: "/images/state-guides/uttar-pradesh.png" },
   { name: "Rajasthan", slug: "rajasthan", image: "/images/state-guides/rajasthan.png" },
 ] as const
@@ -90,6 +92,7 @@ export const LAND_POLICY_GUIDES: LandPolicyGuide[] = [
 export const STATE_LAND_PORTALS: Record<string, { name: string; url: string; records: string }> = {
   haryana: { name: "Jamabandi Haryana", url: "https://jamabandi.nic.in/", records: "Jamabandi, mutation entries, and cadastral maps" },
   punjab: { name: "Punjab Land Records", url: "https://jamabandi.punjab.gov.in/", records: "Jamabandi, Fard, mutation entries, and cadastral maps" },
+  bihar: { name: "Bihar Bhumi", url: "https://biharbhumi.bihar.gov.in/", records: "Jamabandi, mutation applications, and revenue records" },
   "uttar-pradesh": { name: "UP Bhulekh", url: "https://upbhulekh.gov.in/", records: "Khatauni, Khasra, mutation records, and Bhu Naksha" },
   rajasthan: { name: "Apna Khata Rajasthan", url: "https://apnakhata.rajasthan.gov.in/", records: "Jamabandi, Girdawari, mutation records, and cadastral maps" },
   "madhya-pradesh": { name: "MP Bhulekh", url: "https://mpbhulekh.gov.in/", records: "Khasra, Khatauni / B-1, mutation records, and land maps" },

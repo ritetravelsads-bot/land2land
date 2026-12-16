@@ -26,9 +26,9 @@ export default async function StateLandGuidesPage({ params }: RouteParams) {
   const { state: slug } = await params
   const state = getStateBySlug(slug)
   if (!state) notFound()
-  const articles = state.slug === "haryana"
-    ? (await cms.getEntries("guides")).filter((article) => article.data.status === "published")
-    : []
+  const articles = (await cms.getEntries("guides")).filter(
+    (article) => article.data.status === "published" && article.data.state === state.slug,
+  )
 
   return (
     <main className="min-h-screen bg-background">
@@ -41,8 +41,8 @@ export default async function StateLandGuidesPage({ params }: RouteParams) {
         {articles.length > 0 && (
           <section className="mt-12" aria-labelledby="state-articles-heading">
             <div className="mb-6">
-              <h2 id="state-articles-heading" className="text-2xl font-bold text-foreground">Haryana land articles</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Detailed explainers for common land-record, valuation, and agricultural-land questions.</p>
+              <h2 id="state-articles-heading" className="text-2xl font-bold text-foreground">{state.name} land articles</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Detailed, state-specific explainers for land records, valuation, transactions, and common ownership questions.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {articles.map((article) => (
@@ -51,7 +51,7 @@ export default async function StateLandGuidesPage({ params }: RouteParams) {
                   stateSlug={state.slug}
                   slug={article.slug}
                   title={article.title}
-                  description={article.data.description ?? "Practical information for researching land in Haryana."}
+                  description={article.data.description ?? `Practical information for researching land in ${state.name}.`}
                 />
               ))}
             </div>
