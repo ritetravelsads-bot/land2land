@@ -195,10 +195,11 @@ export async function POST(request: Request) {
         currency: order.currency,
       })
     } catch (orderError) {
+      const orderErrorDetails = safeErrorDetails(orderError, credentials)
       logCheckout("razorpay_order_creation_failed", {
         requestId,
         paymentRecordId: paymentId,
-        ...safeErrorDetails(orderError, credentials),
+        ...orderErrorDetails,
       })
       try {
         const failureUpdate = await db.collection(SUBSCRIPTION_COLLECTIONS.payments).updateOne(
@@ -214,7 +215,18 @@ export async function POST(request: Request) {
       } catch (paymentUpdateError) {
         logUnexpectedFailure("mark_payment_failed_after_order_error", requestId, paymentUpdateError, credentials)
       }
-      return NextResponse.json({ error: "Razorpay could not create a payment order. Please try again later." }, { status: 502 })
+      return NextResponse.json({
+        error: "Razorpay could not create a payment order. Please try again later.",
+        requestId,
+        razorpay: {
+          statusCode: orderErrorDetails.statusCode,
+          code: orderErrorDetails.errorCode,
+          description: orderErrorDetails.providerDescription,
+          field: orderErrorDetails.providerField,
+          keyMode: credentials.keyId.startsWith("rzp_live_") ? "live" : credentials.keyId.startsWith("rzp_test_") ? "test" : "unknown",
+          networkError: orderErrorDetails.statusCode === null ? orderErrorDetails.errorName : null,
+        },
+      }, { status: 502 })
     }
 
     stage = "provider_order_persistence"
