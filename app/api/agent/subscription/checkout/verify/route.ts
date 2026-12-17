@@ -7,6 +7,8 @@ import { fulfillRazorpaySubscriptionPayment } from "@/lib/razorpay-fulfillment"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
+export const runtime = "nodejs"
+export const preferredRegion = "bom1"
 
 export async function POST(request: Request) {
   const user = await getCurrentUser()

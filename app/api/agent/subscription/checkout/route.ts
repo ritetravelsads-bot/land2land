@@ -8,6 +8,8 @@ import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 export const runtime = "nodejs"
+// Razorpay rejects some non-Indian server IPs with "Access Denied"; run this route from Mumbai.
+export const preferredRegion = "bom1"
 
 function safeErrorDetails(error: unknown, credentials: ReturnType<typeof getRazorpayCredentials>) {
   const providerError = error && typeof error === "object" ? error as {
