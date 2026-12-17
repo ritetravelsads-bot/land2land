@@ -89,6 +89,15 @@ export default function AgentSubscriptionPage() {
       })
       const orderData = await orderResponse.json().catch(() => null) as {
         error?: unknown
+        requestId?: string
+        razorpay?: {
+          statusCode?: number | null
+          code?: string | null
+          description?: string | null
+          field?: string | null
+          keyMode?: string
+          networkError?: string | null
+        }
         keyId?: unknown
         order?: { id?: unknown; amount?: unknown; currency?: unknown }
         plan?: { name?: unknown }
@@ -102,10 +111,21 @@ export default function AgentSubscriptionPage() {
           502: "Razorpay could not create a payment order. Please try again later.",
           503: "Online payments are not configured. Please contact support.",
         }
-        const message = typeof orderData?.error === "string" && orderData.error.trim()
+        const baseMessage = typeof orderData?.error === "string" && orderData.error.trim()
           ? orderData.error
           : fallbackMessages[orderResponse.status] || "Could not start checkout. Please try again."
-        throw new Error(message)
+        const razorpay = orderData?.razorpay
+        const reason = razorpay
+          ? [
+              razorpay.description,
+              razorpay.code && `code ${razorpay.code}`,
+              razorpay.statusCode != null && `HTTP ${razorpay.statusCode}`,
+              razorpay.networkError && `network: ${razorpay.networkError}`,
+              razorpay.keyMode && `${razorpay.keyMode} key`,
+            ].filter(Boolean).join(" · ")
+          : ""
+        if (razorpay) console.error("[checkout] Razorpay order error", { requestId: orderData?.requestId, ...razorpay })
+        throw new Error(reason ? `${baseMessage} (Razorpay: ${reason})` : baseMessage)
       }
       if (
         typeof orderData?.keyId !== "string" || !orderData.keyId
